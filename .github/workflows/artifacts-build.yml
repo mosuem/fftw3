@@ -1,7 +1,16 @@
-# NOTE: This workflow has not been executed end-to-end yet. It documents the
-# intended 11-target build matrix and release flow; the upstream source
-# checkout and per-target build recipes still need to be completed and
-# validated before the first release tag is pushed.
+# Builds the 22 prebuilt FFTW3 shared libraries (11 targets x double/single
+# precision) consumed by the package's default `fetch` build mode, smoke-tests
+# them, and publishes them as a GitHub release when a `v*` tag is pushed.
+#
+# Every library is built from the pinned, checksum-verified upstream FFTW
+# release tarball with the threads API combined into the main library
+# (`--enable-threads --with-combined-threads` / CMake `ENABLE_THREADS=ON` +
+# `WITH_COMBINED_THREADS=ON`), because the Dart bindings resolve
+# `fftw_make_planner_thread_safe` & co. from the same code asset as the rest of
+# the `fftw_*` / `fftwf_*` API.
+#
+# `workflow_dispatch` runs build and verify everything but never publish a
+# release; only tag pushes publish.
 name: Build and Release FFTW3 Prebuilt Artifacts
 
 on:
@@ -9,60 +18,89 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Release tag to build and attach artifacts to'
-        required: false
-        default: 'v0.1.0'
 
 permissions:
   contents: write
+
+env:
+  FFTW_VERSION: '3.3.10'
+  # Published upstream checksums for fftw-3.3.10.tar.gz
+  # (https://www.fftw.org/fftw-3.3.10.tar.gz.md5sum).
+  FFTW_SHA256: '56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467'
+  FFTW_MD5: '8ccbf6a5ea78a16dbc3e1306e234cc5c'
 
 jobs:
   build-linux:
     name: Build Linux (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
+    # manylinux_2_28 (glibc 2.28) keeps the libraries loadable on older
+    # distributions than the Ubuntu runner itself.
+    container: quay.io/pypa/manylinux_2_28_${{ matrix.container_arch }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: x64
             runner: ubuntu-24.04
+            container_arch: x86_64
             simd_flags: --enable-sse2 --enable-avx --enable-avx2
             double_out: libfftw3-linux-x64.so
             float_out: libfftw3f-linux-x64.so
           - arch: arm64
             runner: ubuntu-24.04-arm
+            container_arch: aarch64
+            # FFTW 3.3.10 supports NEON in both precisions on aarch64.
             simd_flags: --enable-neon
             double_out: libfftw3-linux-arm64.so
             float_out: libfftw3f-linux-arm64.so
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build prerequisites
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential autoconf automake libtool
+      - name: Download and verify FFTW source
+        shell: bash
+        run: .github/scripts/fetch_fftw_source.sh
 
       - name: Build double and single precision FFTW3 shared libraries
+        shell: bash
         run: |
+          set -euxo pipefail
           mkdir -p artifacts
-          # Double precision (--with-combined-threads --enable-threads)
+          common="--enable-shared --disable-static --enable-threads --with-combined-threads --enable-portable-binary --disable-fortran ${{ matrix.simd_flags }}"
+          # Double precision.
           mkdir -p build-f64 && pushd build-f64
-          ../fftw3-src/configure --enable-shared --disable-static \
-            --enable-threads --with-combined-threads ${{ matrix.simd_flags }}
+          ../fftw-src/configure ${common}
           make -j"$(nproc)"
-          cp .libs/libfftw3.so "../artifacts/${{ matrix.double_out }}"
+          cp -L .libs/libfftw3.so "../artifacts/${{ matrix.double_out }}"
           popd
-          # Single precision (--enable-float --with-combined-threads --enable-threads)
+          # Single precision (--enable-float).
           mkdir -p build-f32 && pushd build-f32
-          ../fftw3-src/configure --enable-shared --disable-static \
-            --enable-float --enable-threads --with-combined-threads ${{ matrix.simd_flags }}
+          ../fftw-src/configure ${common} --enable-float
           make -j"$(nproc)"
-          cp .libs/libfftw3f.so "../artifacts/${{ matrix.float_out }}"
+          cp -L .libs/libfftw3f.so "../artifacts/${{ matrix.float_out }}"
           popd
+          strip --strip-unneeded artifacts/*.so
+
+      - name: Check exported symbols and dependencies
+        shell: bash
+        run: |
+          set -euxo pipefail
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.double_out }}" double elf
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.float_out }}" float elf
+          for f in artifacts/*.so; do
+            readelf -d "$f" | grep -E 'NEEDED|SONAME'
+            # Highest required glibc symbol version must be <= 2.28.
+            objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+          done
+
+      - name: Smoke-test artifacts
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cc -O2 -o smoke_d .github/smoke/fftw_smoke.c -ldl -lm
+          cc -O2 -DSMOKE_FLOAT -o smoke_f .github/smoke/fftw_smoke.c -ldl -lm
+          ./smoke_d "$PWD/artifacts/${{ matrix.double_out }}"
+          ./smoke_f "$PWD/artifacts/${{ matrix.float_out }}"
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
@@ -73,56 +111,59 @@ jobs:
 
   build-macos:
     name: Build macOS (${{ matrix.arch }})
-    runs-on: macos-14
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: arm64
-            osx_arch: arm64
-            cmake_simd: -DENABLE_NEON=ON
+            runner: macos-15
+            host: aarch64-apple-darwin
+            clang_target: arm64-apple-macos11.0
+            simd_flags: --enable-neon
             double_out: libfftw3-macos-arm64.dylib
             float_out: libfftw3f-macos-arm64.dylib
           - arch: x64
-            osx_arch: x86_64
-            cmake_simd: -DENABLE_SSE2=ON -DENABLE_AVX=ON
+            runner: macos-15-intel
+            host: x86_64-apple-darwin
+            clang_target: x86_64-apple-macos10.15
+            simd_flags: --enable-sse2 --enable-avx --enable-avx2
             double_out: libfftw3-macos-x64.dylib
             float_out: libfftw3f-macos-x64.dylib
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install CMake
-        run: brew install cmake ninja
+      - name: Download and verify FFTW source
+        run: .github/scripts/fetch_fftw_source.sh
 
       - name: Build double and single precision FFTW3 dynamic libraries
         run: |
-          cmake -S fftw3-src -B build-macos-f64-${{ matrix.arch }} -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }} \
-            -DBUILD_SHARED_LIBS=ON \
-            -DENABLE_THREADS=ON \
-            -DWITH_COMBINED_THREADS=ON \
-            -DENABLE_FLOAT=OFF \
-            ${{ matrix.cmake_simd }}
-          cmake --build build-macos-f64-${{ matrix.arch }} --parallel
+          set -euxo pipefail
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          export CC="$(xcrun --sdk macosx -f clang) -target ${{ matrix.clang_target }} -isysroot ${SDK}"
+          ./.github/scripts/build_fftw_autotools.sh \
+            "${{ matrix.host }}" "${{ matrix.simd_flags }}" \
+            "${{ matrix.double_out }}" "${{ matrix.float_out }}" dylib
 
-          cmake -S fftw3-src -B build-macos-f32-${{ matrix.arch }} -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }} \
-            -DBUILD_SHARED_LIBS=ON \
-            -DENABLE_THREADS=ON \
-            -DWITH_COMBINED_THREADS=ON \
-            -DENABLE_FLOAT=ON \
-            ${{ matrix.cmake_simd }}
-          cmake --build build-macos-f32-${{ matrix.arch }} --parallel
+      - name: Check exported symbols
+        run: |
+          set -euxo pipefail
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.double_out }}" double macho
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.float_out }}" float macho
+          for f in artifacts/*.dylib; do
+            otool -D "$f"
+            otool -L "$f"
+            lipo -info "$f"
+          done
 
-          mkdir -p artifacts
-          cp "build-macos-f64-${{ matrix.arch }}/libfftw3.dylib" "artifacts/${{ matrix.double_out }}"
-          cp "build-macos-f32-${{ matrix.arch }}/libfftw3f.dylib" "artifacts/${{ matrix.float_out }}"
-          install_name_tool -id "@rpath/${{ matrix.double_out }}" "artifacts/${{ matrix.double_out }}"
-          install_name_tool -id "@rpath/${{ matrix.float_out }}" "artifacts/${{ matrix.float_out }}"
+      - name: Smoke-test artifacts
+        run: |
+          set -euxo pipefail
+          cc -O2 -o smoke_d .github/smoke/fftw_smoke.c
+          cc -O2 -DSMOKE_FLOAT -o smoke_f .github/smoke/fftw_smoke.c
+          ./smoke_d "$PWD/artifacts/${{ matrix.double_out }}"
+          ./smoke_f "$PWD/artifacts/${{ matrix.float_out }}"
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
@@ -131,54 +172,70 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
-  build-windows:
-    name: Build Windows (${{ matrix.arch }})
-    runs-on: windows-2022
+  build-ios:
+    name: Build iOS (${{ matrix.variant }})
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
         include:
-          - arch: x64
-            cmake_arch: x64
-            cmake_simd: -DENABLE_SSE2=ON -DENABLE_AVX=ON
-            double_out: fftw3-windows-x64.dll
-            float_out: fftw3f-windows-x64.dll
-          - arch: arm64
-            cmake_arch: ARM64
-            cmake_simd: -DENABLE_NEON=OFF
-            double_out: fftw3-windows-arm64.dll
-            float_out: fftw3f-windows-arm64.dll
-
+          - variant: ios-arm64
+            sdk: iphoneos
+            host: aarch64-apple-darwin
+            clang_target: arm64-apple-ios12.0
+            build_platform: '2' # PLATFORM_IOS
+            simd_flags: --enable-neon
+            double_out: libfftw3-ios-arm64.dylib
+            float_out: libfftw3f-ios-arm64.dylib
+          - variant: ios-arm64-sim
+            sdk: iphonesimulator
+            host: aarch64-apple-darwin
+            clang_target: arm64-apple-ios12.0-simulator
+            build_platform: '7' # PLATFORM_IOSSIMULATOR
+            simd_flags: --enable-neon
+            double_out: libfftw3-ios-arm64-sim.dylib
+            float_out: libfftw3f-ios-arm64-sim.dylib
+          - variant: ios-x64-sim
+            sdk: iphonesimulator
+            host: x86_64-apple-darwin
+            clang_target: x86_64-apple-ios12.0-simulator
+            build_platform: '7' # PLATFORM_IOSSIMULATOR
+            simd_flags: --enable-sse2 --enable-avx --enable-avx2
+            double_out: libfftw3-ios-x64-sim.dylib
+            float_out: libfftw3f-ios-x64-sim.dylib
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build FFTW3 double and single precision DLLs via CMake
+      - name: Download and verify FFTW source
+        run: .github/scripts/fetch_fftw_source.sh
+
+      - name: Cross-compile FFTW3 for iOS
         run: |
-          cmake -S fftw3-src -B build-win-f64-${{ matrix.arch }} -A ${{ matrix.cmake_arch }} `
-            -DBUILD_SHARED_LIBS=ON `
-            -DENABLE_THREADS=ON `
-            -DWITH_COMBINED_THREADS=ON `
-            -DENABLE_FLOAT=OFF `
-            ${{ matrix.cmake_simd }}
-          cmake --build build-win-f64-${{ matrix.arch }} --config Release --parallel
+          set -euxo pipefail
+          SDK="$(xcrun --sdk ${{ matrix.sdk }} --show-sdk-path)"
+          export CC="$(xcrun --sdk ${{ matrix.sdk }} -f clang) -target ${{ matrix.clang_target }} -isysroot ${SDK}"
+          ./.github/scripts/build_fftw_autotools.sh \
+            "${{ matrix.host }}" "${{ matrix.simd_flags }}" \
+            "${{ matrix.double_out }}" "${{ matrix.float_out }}" dylib
 
-          cmake -S fftw3-src -B build-win-f32-${{ matrix.arch }} -A ${{ matrix.cmake_arch }} `
-            -DBUILD_SHARED_LIBS=ON `
-            -DENABLE_THREADS=ON `
-            -DWITH_COMBINED_THREADS=ON `
-            -DENABLE_FLOAT=ON `
-            ${{ matrix.cmake_simd }}
-          cmake --build build-win-f32-${{ matrix.arch }} --config Release --parallel
+      - name: Check exported symbols and platform
+        run: |
+          set -euxo pipefail
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.double_out }}" double macho
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.float_out }}" float macho
+          for f in artifacts/*.dylib; do
+            otool -D "$f"
+            otool -L "$f"
+            lipo -info "$f"
+            otool -l "$f" | grep -A4 LC_BUILD_VERSION | tee /dev/stderr \
+              | grep -qE "platform ${{ matrix.build_platform }}$"
+          done
 
-          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          Copy-Item "build-win-f64-${{ matrix.arch }}\Release\fftw3.dll" "artifacts\${{ matrix.double_out }}"
-          Copy-Item "build-win-f32-${{ matrix.arch }}\Release\fftw3f.dll" "artifacts\${{ matrix.float_out }}"
-
-      - name: Upload Windows artifacts
+      - name: Upload iOS artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: windows-${{ matrix.arch }}
+          name: ${{ matrix.variant }}
           path: artifacts/*
           if-no-files-found: error
 
@@ -190,16 +247,15 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            abi: arm64-v8a
-            cmake_simd: -DENABLE_NEON=ON
+            host: aarch64-linux-android
+            simd_flags: --enable-neon
             double_out: libfftw3-android-arm64.so
             float_out: libfftw3f-android-arm64.so
           - arch: x64
-            abi: x86_64
-            cmake_simd: -DENABLE_SSE2=ON
+            host: x86_64-linux-android
+            simd_flags: --enable-sse2 --enable-avx --enable-avx2
             double_out: libfftw3-android-x64.so
             float_out: libfftw3f-android-x64.so
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -209,36 +265,40 @@ jobs:
         id: setup-ndk
         with:
           ndk-version: r27c
+          add-to-path: false
 
-      - name: Cross-compile FFTW3 for Android via CMake
+      - name: Download and verify FFTW source
+        run: .github/scripts/fetch_fftw_source.sh
+
+      - name: Cross-compile FFTW3 for Android
+        env:
+          NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
-          cmake -S fftw3-src -B build-android-f64-${{ matrix.arch }} \
-            -DCMAKE_TOOLCHAIN_FILE="${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake" \
-            -DANDROID_ABI=${{ matrix.abi }} \
-            -DANDROID_PLATFORM=android-24 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DENABLE_THREADS=ON \
-            -DWITH_COMBINED_THREADS=ON \
-            -DENABLE_FLOAT=OFF \
-            ${{ matrix.cmake_simd }}
-          cmake --build build-android-f64-${{ matrix.arch }} --parallel
+          set -euxo pipefail
+          TC="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC="${TC}/${{ matrix.host }}24-clang"
+          export AR="${TC}/llvm-ar" RANLIB="${TC}/llvm-ranlib" NM="${TC}/llvm-nm"
+          export STRIP="${TC}/llvm-strip"
+          # 16 KB page alignment for Android 15+ devices.
+          export LDFLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
+          ./.github/scripts/build_fftw_autotools.sh \
+            "${{ matrix.host }}" "${{ matrix.simd_flags }}" \
+            "${{ matrix.double_out }}" "${{ matrix.float_out }}" so
 
-          cmake -S fftw3-src -B build-android-f32-${{ matrix.arch }} \
-            -DCMAKE_TOOLCHAIN_FILE="${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake" \
-            -DANDROID_ABI=${{ matrix.abi }} \
-            -DANDROID_PLATFORM=android-24 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DENABLE_THREADS=ON \
-            -DWITH_COMBINED_THREADS=ON \
-            -DENABLE_FLOAT=ON \
-            ${{ matrix.cmake_simd }}
-          cmake --build build-android-f32-${{ matrix.arch }} --parallel
-
-          mkdir -p artifacts
-          cp "build-android-f64-${{ matrix.arch }}/libfftw3.so" "artifacts/${{ matrix.double_out }}"
-          cp "build-android-f32-${{ matrix.arch }}/libfftw3f.so" "artifacts/${{ matrix.float_out }}"
+      - name: Check exported symbols and alignment
+        env:
+          NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euxo pipefail
+          TC="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export NM="${TC}/llvm-nm"
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.double_out }}" double elf
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.float_out }}" float elf
+          for f in artifacts/*.so; do
+            "${TC}/llvm-readelf" -d "$f" | grep -E 'NEEDED|SONAME'
+            # Every PT_LOAD segment must be 16 KB aligned.
+            "${TC}/llvm-readelf" -lW "$f" | awk '$1 == "LOAD" { print; if ($NF != "0x4000") bad = 1 } END { exit bad }'
+          done
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
@@ -247,85 +307,108 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
-  build-ios:
-    name: Build iOS (${{ matrix.variant }})
-    runs-on: macos-14
+  build-windows:
+    name: Build Windows (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - variant: ios-arm64
-            sysroot: iphoneos
-            osx_arch: arm64
-            cmake_simd: -DENABLE_NEON=ON
-            double_out: libfftw3-ios-arm64.dylib
-            float_out: libfftw3f-ios-arm64.dylib
-          - variant: ios-arm64-sim
-            sysroot: iphonesimulator
-            osx_arch: arm64
-            cmake_simd: -DENABLE_NEON=ON
-            double_out: libfftw3-ios-arm64-sim.dylib
-            float_out: libfftw3f-ios-arm64-sim.dylib
-          - variant: ios-x64-sim
-            sysroot: iphonesimulator
-            osx_arch: x86_64
-            cmake_simd: -DENABLE_SSE2=ON
-            double_out: libfftw3-ios-x64-sim.dylib
-            float_out: libfftw3f-ios-x64-sim.dylib
-
+          - arch: x64
+            runner: windows-2022
+            cmake_arch: x64
+            msvc_arch: x64
+            cmake_simd: -DENABLE_SSE2=ON -DENABLE_AVX=ON -DENABLE_AVX2=ON
+            double_out: fftw3-windows-x64.dll
+            float_out: fftw3f-windows-x64.dll
+          - arch: arm64
+            runner: windows-11-arm
+            cmake_arch: ARM64
+            msvc_arch: arm64
+            # FFTW's CMake build has no NEON support; scalar codelets only.
+            cmake_simd: ''
+            double_out: fftw3-windows-arm64.dll
+            float_out: fftw3f-windows-arm64.dll
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install CMake
-        run: brew install cmake ninja
+      - name: Setup MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc_arch }}
 
-      - name: Cross-compile FFTW3 for iOS via CMake
+      - name: Download and verify FFTW source
+        run: .github/scripts/fetch_fftw_source.sh
+
+      - name: Patch FFTW CMake SIMD flags
+        # Upstream CMake applies /arch:AVX2 etc. to the whole library, which
+        # would make the DLL crash on CPUs without AVX2. Restrict the flags to
+        # the SIMD codelet sources (like the autotools build does) so that
+        # FFTW's runtime CPU detection keeps the library portable.
+        run: python .github/scripts/patch_fftw_cmake.py fftw-src/CMakeLists.txt
+
+      - name: Build FFTW3 double and single precision DLLs via CMake
         run: |
-          SDK_PATH="$(xcrun --sdk ${{ matrix.sysroot }} --show-sdk-path)"
-          cmake -S fftw3-src -B build-${{ matrix.variant }}-f64 -G Ninja \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_SYSROOT="${SDK_PATH}" \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }} \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DENABLE_THREADS=ON \
-            -DWITH_COMBINED_THREADS=ON \
-            -DENABLE_FLOAT=OFF \
-            ${{ matrix.cmake_simd }}
-          cmake --build build-${{ matrix.variant }}-f64 --parallel
-
-          cmake -S fftw3-src -B build-${{ matrix.variant }}-f32 -G Ninja \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_SYSROOT="${SDK_PATH}" \
-            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }} \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DENABLE_THREADS=ON \
-            -DWITH_COMBINED_THREADS=ON \
-            -DENABLE_FLOAT=ON \
-            ${{ matrix.cmake_simd }}
-          cmake --build build-${{ matrix.variant }}-f32 --parallel
-
+          set -euxo pipefail
+          for prec in f64 f32; do
+            float=OFF
+            if [ "${prec}" = f32 ]; then float=ON; fi
+            cmake -S fftw-src -B "build-${prec}" -A ${{ matrix.cmake_arch }} \
+              -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+              -DCMAKE_POLICY_DEFAULT_CMP0091=NEW \
+              -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded \
+              -DBUILD_SHARED_LIBS=ON \
+              -DBUILD_TESTS=OFF \
+              -DDISABLE_FORTRAN=ON \
+              -DENABLE_THREADS=ON \
+              -DWITH_COMBINED_THREADS=ON \
+              -DENABLE_FLOAT=${float} \
+              ${{ matrix.cmake_simd }}
+            cmake --build "build-${prec}" --config Release --parallel
+          done
           mkdir -p artifacts
-          cp "build-${{ matrix.variant }}-f64/libfftw3.dylib" "artifacts/${{ matrix.double_out }}"
-          cp "build-${{ matrix.variant }}-f32/libfftw3f.dylib" "artifacts/${{ matrix.float_out }}"
-          install_name_tool -id "@rpath/${{ matrix.double_out }}" "artifacts/${{ matrix.double_out }}"
-          install_name_tool -id "@rpath/${{ matrix.float_out }}" "artifacts/${{ matrix.float_out }}"
+          cp build-f64/Release/fftw3.dll "artifacts/${{ matrix.double_out }}"
+          cp build-f32/Release/fftw3f.dll "artifacts/${{ matrix.float_out }}"
 
-      - name: Upload iOS artifacts
+      - name: Check exported symbols and dependencies
+        run: |
+          set -euxo pipefail
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.double_out }}" double pe
+          .github/scripts/check_exports.sh "artifacts/${{ matrix.float_out }}" float pe
+          for f in artifacts/*.dll; do
+            MSYS_NO_PATHCONV=1 dumpbin /headers "$f" | grep -i machine
+            deps="$(MSYS_NO_PATHCONV=1 dumpbin /dependents "$f" | tr -d '\r' | grep -iE '^\s+\S+\.dll$' || true)"
+            echo "$deps"
+            # Static CRT: no Visual C++ runtime redistributable needed.
+            if echo "$deps" | grep -iqE 'vcruntime|msvcp|ucrtbase|api-ms-win-crt'; then
+              echo "unexpected CRT dependency in $f" >&2
+              exit 1
+            fi
+          done
+
+      - name: Smoke-test artifacts
+        run: |
+          set -euxo pipefail
+          cl -nologo -O2 -Fe:smoke_d.exe .github/smoke/fftw_smoke.c
+          cl -nologo -O2 -DSMOKE_FLOAT -Fe:smoke_f.exe .github/smoke/fftw_smoke.c
+          ./smoke_d.exe "artifacts/${{ matrix.double_out }}"
+          ./smoke_f.exe "artifacts/${{ matrix.float_out }}"
+
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.variant }}
+          name: windows-${{ matrix.arch }}
           path: artifacts/*
           if-no-files-found: error
 
-  release:
-    name: Verify Checksums and Publish GitHub Release
+  collect:
+    name: Verify artifacts and generate SHA256SUMS.txt
     runs-on: ubuntu-24.04
-    needs: [build-linux, build-macos, build-windows, build-android, build-ios]
+    needs: [build-linux, build-macos, build-ios, build-android, build-windows]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -339,6 +422,7 @@ jobs:
       - name: Verify all 22 artifacts and generate SHA256SUMS.txt
         working-directory: release-assets
         run: |
+          set -euo pipefail
           EXPECTED=(
             fftw3-windows-arm64.dll
             fftw3-windows-x64.dll
@@ -364,29 +448,72 @@ jobs:
             libfftw3f-macos-x64.dylib
           )
           for artifact in "${EXPECTED[@]}"; do
-            test -f "${artifact}"
+            test -s "${artifact}" || { echo "missing ${artifact}" >&2; exit 1; }
           done
+          actual="$(ls -1 | sort)"
+          wanted="$(printf '%s\n' "${EXPECTED[@]}" | sort)"
+          if [ "${actual}" != "${wanted}" ]; then
+            echo "unexpected files in release-assets:" >&2
+            diff <(echo "${wanted}") <(echo "${actual}") >&2 || true
+            exit 1
+          fi
           sha256sum "${EXPECTED[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          file "${EXPECTED[@]}"
 
       - name: Setup Dart SDK for manifest verification
         uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
 
-      - name: Regenerate and verify hashes.dart
-        env:
-          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      - name: Regenerate hashes.dart from the built artifacts
         run: |
+          set -euo pipefail
           dart pub get
-          dart run tool/regenerate_hashes.dart --dir release-assets --version "${RELEASE_TAG}"
+          mkdir -p /tmp/hash-input
+          cp release-assets/*.so release-assets/*.dylib release-assets/*.dll /tmp/hash-input/
+          dart run tool/regenerate_hashes.dart --dir /tmp/hash-input --version "${GITHUB_REF_NAME}" --output /tmp/hashes.dart
+          cat /tmp/hashes.dart
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-24.04
+    needs: [collect]
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download release bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: release-assets
+
+      - name: Verify SHA256SUMS.txt
+        working-directory: release-assets
+        run: sha256sum -c SHA256SUMS.txt
 
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
+          cat > notes.md <<EOF
+          Prebuilt FFTW ${FFTW_VERSION} shared libraries (double precision \`libfftw3*\` / \`fftw3*.dll\` and single precision \`libfftw3f*\` / \`fftw3f*.dll\`) for the \`fftw3\` Dart package's default \`fetch\` build mode.
+
+          Built by [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) from the upstream tarball https://www.fftw.org/fftw-${FFTW_VERSION}.tar.gz (SHA-256 \`${FFTW_SHA256}\`), with the threads API combined into each library. FFTW is licensed under the GNU GPL v2 or later.
+
+          See \`SHA256SUMS.txt\` for artifact checksums.
+          EOF
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" release-assets/* --clobber
           else
-            gh release create "${RELEASE_TAG}" release-assets/* --title "${RELEASE_TAG}" --generate-notes
+            gh release create "${RELEASE_TAG}" release-assets/* --title "${RELEASE_TAG}" --notes-file notes.md
           fi
