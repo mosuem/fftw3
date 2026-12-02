@@ -1,0 +1,1194 @@
+{
+ "generated_by": "benchmark/scipy_bench.py",
+ "mode": "full",
+ "python_version": "3.13.18",
+ "numpy_version": "2.5.5",
+ "scipy_version": "1.18.1",
+ "timing": {
+  "warmup_ms": 100,
+  "min_sample_ms": 20,
+  "samples": 15,
+  "min_samples": 5,
+  "max_seconds_per_case": 4.0
+ },
+ "results": [
+  {
+   "workload": "c2c1d/64",
+   "kind": "c2c1d",
+   "shape": [
+    64
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 1920.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 4231.3470437017995,
+   "min_ns": 4201.5167095115685,
+   "max_ns": 4328.05819116616,
+   "p25_ns": 4211.845290955831,
+   "p75_ns": 4250.45875204487,
+   "samples": 15,
+   "iters_per_sample": 4279
+  },
+  {
+   "workload": "c2c1d/64",
+   "kind": "c2c1d",
+   "shape": [
+    64
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 1920.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 4477.177323508438,
+   "min_ns": 4431.378654623247,
+   "max_ns": 4548.725219871642,
+   "p25_ns": 4462.0503922034695,
+   "p75_ns": 4486.608866175422,
+   "samples": 15,
+   "iters_per_sample": 4207
+  },
+  {
+   "workload": "c2c1d/1024",
+   "kind": "c2c1d",
+   "shape": [
+    1024
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 51200.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 10362.981737686774,
+   "min_ns": 10054.66795794134,
+   "max_ns": 10964.67847260653,
+   "p25_ns": 10272.794410625345,
+   "p75_ns": 10587.54482567792,
+   "samples": 15,
+   "iters_per_sample": 1807
+  },
+  {
+   "workload": "c2c1d/1024",
+   "kind": "c2c1d",
+   "shape": [
+    1024
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 51200.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 12673.31892599869,
+   "min_ns": 12575.527177472168,
+   "max_ns": 13016.318271119842,
+   "p25_ns": 12603.976424361494,
+   "p75_ns": 12750.769482645712,
+   "samples": 15,
+   "iters_per_sample": 1527
+  },
+  {
+   "workload": "c2c1d/65536",
+   "kind": "c2c1d",
+   "shape": [
+    65536
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 5242880.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 1621637.6666666667,
+   "min_ns": 1567420.5555555555,
+   "max_ns": 1805285.888888889,
+   "p25_ns": 1575707.5555555555,
+   "p75_ns": 1687264.4444444445,
+   "samples": 15,
+   "iters_per_sample": 9
+  },
+  {
+   "workload": "c2c1d/65536",
+   "kind": "c2c1d",
+   "shape": [
+    65536
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 5242880.0,
+   "rel_l2_error_vs_first": 3.7047354929021676e-16,
+   "status": "ok",
+   "median_ns": 1422234.4444444445,
+   "min_ns": 1405589.0,
+   "max_ns": 1585419.888888889,
+   "p25_ns": 1412546.3333333335,
+   "p75_ns": 1431795.6666666665,
+   "samples": 15,
+   "iters_per_sample": 9
+  },
+  {
+   "workload": "c2c1d/1048576",
+   "kind": "c2c1d",
+   "shape": [
+    1048576
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 104857600.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 26145956.0,
+   "min_ns": 23631709.0,
+   "max_ns": 27495197.0,
+   "p25_ns": 25074095.0,
+   "p75_ns": 26454776.0,
+   "samples": 15,
+   "iters_per_sample": 1
+  },
+  {
+   "workload": "c2c1d/1048576",
+   "kind": "c2c1d",
+   "shape": [
+    1048576
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 104857600.0,
+   "rel_l2_error_vs_first": 4.366814057969407e-16,
+   "status": "ok",
+   "median_ns": 28378062.0,
+   "min_ns": 25734610.0,
+   "max_ns": 30106310.0,
+   "p25_ns": 27527560.0,
+   "p75_ns": 28953316.0,
+   "samples": 15,
+   "iters_per_sample": 1
+  },
+  {
+   "workload": "c2c1d/1000",
+   "kind": "c2c1d",
+   "shape": [
+    1000
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 49828.921423310436,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 10109.673894189073,
+   "min_ns": 10072.61231569818,
+   "max_ns": 10733.06331309627,
+   "p25_ns": 10083.367736339984,
+   "p75_ns": 10133.809627059843,
+   "samples": 15,
+   "iters_per_sample": 1153
+  },
+  {
+   "workload": "c2c1d/1000",
+   "kind": "c2c1d",
+   "shape": [
+    1000
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 49828.921423310436,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 13494.454920853406,
+   "min_ns": 13394.355815554027,
+   "max_ns": 14872.901582931865,
+   "p25_ns": 13453.476600137645,
+   "p75_ns": 13659.531658637301,
+   "samples": 15,
+   "iters_per_sample": 1453
+  },
+  {
+   "workload": "c2c1d/1009",
+   "kind": "c2c1d",
+   "shape": [
+    1009
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 50342.594266191576,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 40304.26930693069,
+   "min_ns": 38901.522772277225,
+   "max_ns": 40664.14257425743,
+   "p25_ns": 39133.92376237624,
+   "p75_ns": 40355.34554455445,
+   "samples": 15,
+   "iters_per_sample": 505
+  },
+  {
+   "workload": "c2c1d/1009",
+   "kind": "c2c1d",
+   "shape": [
+    1009
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 50342.594266191576,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 64097.36451612903,
+   "min_ns": 62988.91935483871,
+   "max_ns": 64884.47741935484,
+   "p25_ns": 64036.72741935484,
+   "p75_ns": 64214.085483870964,
+   "samples": 15,
+   "iters_per_sample": 310
+  },
+  {
+   "workload": "c2c1d/4099",
+   "kind": "c2c1d",
+   "shape": [
+    4099
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 245961.6483486398,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 181997.16666666666,
+   "min_ns": 181752.50925925927,
+   "max_ns": 182726.85185185185,
+   "p25_ns": 181833.53703703702,
+   "p75_ns": 182252.375,
+   "samples": 15,
+   "iters_per_sample": 108
+  },
+  {
+   "workload": "c2c1d/4099",
+   "kind": "c2c1d",
+   "shape": [
+    4099
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 245961.6483486398,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 283795.6285714286,
+   "min_ns": 283204.47142857144,
+   "max_ns": 289142.7428571429,
+   "p25_ns": 283442.67142857146,
+   "p75_ns": 285444.3071428571,
+   "samples": 15,
+   "iters_per_sample": 70
+  },
+  {
+   "workload": "c2c1d/30030",
+   "kind": "c2c1d",
+   "shape": [
+    30030
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 2233348.6456948435,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 511802.375,
+   "min_ns": 509061.4166666667,
+   "max_ns": 557413.9166666666,
+   "p25_ns": 510623.0416666667,
+   "p75_ns": 514752.2083333334,
+   "samples": 15,
+   "iters_per_sample": 24
+  },
+  {
+   "workload": "c2c1d/30030",
+   "kind": "c2c1d",
+   "shape": [
+    30030
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft",
+   "precision": "f64",
+   "nominal_flops": 2233348.6456948435,
+   "rel_l2_error_vs_first": 4.68695530964965e-16,
+   "status": "ok",
+   "median_ns": 527242.9583333334,
+   "min_ns": 523826.625,
+   "max_ns": 572766.0833333334,
+   "p25_ns": 525085.0625,
+   "p75_ns": 533889.5833333333,
+   "samples": 15,
+   "iters_per_sample": 24
+  },
+  {
+   "workload": "r2c1d/1024",
+   "kind": "r2c1d",
+   "shape": [
+    1024
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "rfft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 25600.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 8491.687916975538,
+   "min_ns": 8460.911786508525,
+   "max_ns": 9547.088213491475,
+   "p25_ns": 8477.54262416605,
+   "p75_ns": 8504.729058561898,
+   "samples": 15,
+   "iters_per_sample": 1349
+  },
+  {
+   "workload": "r2c1d/1024",
+   "kind": "r2c1d",
+   "shape": [
+    1024
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "rfft",
+   "precision": "f64",
+   "nominal_flops": 25600.0,
+   "rel_l2_error_vs_first": 2.7950658801711356e-16,
+   "status": "ok",
+   "median_ns": 9050.919294990723,
+   "min_ns": 9022.461502782931,
+   "max_ns": 11421.97077922078,
+   "p25_ns": 9035.371521335808,
+   "p75_ns": 9499.29383116883,
+   "samples": 15,
+   "iters_per_sample": 2156
+  },
+  {
+   "workload": "r2c1d/65536",
+   "kind": "r2c1d",
+   "shape": [
+    65536
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "rfft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 2621440.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 520204.4347826087,
+   "min_ns": 517929.7826086957,
+   "max_ns": 614437.8695652174,
+   "p25_ns": 518779.32608695654,
+   "p75_ns": 523943.9782608695,
+   "samples": 15,
+   "iters_per_sample": 23
+  },
+  {
+   "workload": "r2c1d/65536",
+   "kind": "r2c1d",
+   "shape": [
+    65536
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "rfft",
+   "precision": "f64",
+   "nominal_flops": 2621440.0,
+   "rel_l2_error_vs_first": 3.614757309596201e-16,
+   "status": "ok",
+   "median_ns": 467909.12,
+   "min_ns": 465272.24,
+   "max_ns": 512388.08,
+   "p25_ns": 465817.52,
+   "p75_ns": 470755.9,
+   "samples": 15,
+   "iters_per_sample": 25
+  },
+  {
+   "workload": "r2c1d/1048576",
+   "kind": "r2c1d",
+   "shape": [
+    1048576
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "rfft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 52428800.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 12710082.0,
+   "min_ns": 11769229.5,
+   "max_ns": 14565136.5,
+   "p25_ns": 12306622.75,
+   "p75_ns": 13148389.0,
+   "samples": 15,
+   "iters_per_sample": 2
+  },
+  {
+   "workload": "r2c1d/1048576",
+   "kind": "r2c1d",
+   "shape": [
+    1048576
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "rfft",
+   "precision": "f64",
+   "nominal_flops": 52428800.0,
+   "rel_l2_error_vs_first": 4.496738146825675e-16,
+   "status": "ok",
+   "median_ns": 12809289.5,
+   "min_ns": 12606924.5,
+   "max_ns": 12997723.5,
+   "p25_ns": 12702963.0,
+   "p75_ns": 12895284.5,
+   "samples": 15,
+   "iters_per_sample": 2
+  },
+  {
+   "workload": "r2c1d/1000",
+   "kind": "r2c1d",
+   "shape": [
+    1000
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "rfft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 24914.460711655218,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 8893.706415094339,
+   "min_ns": 8849.162264150944,
+   "max_ns": 11228.255849056604,
+   "p25_ns": 8871.296226415094,
+   "p75_ns": 8943.316603773585,
+   "samples": 15,
+   "iters_per_sample": 1325
+  },
+  {
+   "workload": "r2c1d/1000",
+   "kind": "r2c1d",
+   "shape": [
+    1000
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "rfft",
+   "precision": "f64",
+   "nominal_flops": 24914.460711655218,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 9916.342973110097,
+   "min_ns": 9882.0,
+   "max_ns": 11585.717909690513,
+   "p25_ns": 9908.463470319635,
+   "p75_ns": 9935.200152207002,
+   "samples": 15,
+   "iters_per_sample": 1971
+  },
+  {
+   "workload": "r2c1d/4099",
+   "kind": "r2c1d",
+   "shape": [
+    4099
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "rfft (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 122980.8241743199,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 187564.62857142856,
+   "min_ns": 187071.48571428572,
+   "max_ns": 188087.77142857143,
+   "p25_ns": 187425.87619047618,
+   "p75_ns": 187758.37619047618,
+   "samples": 15,
+   "iters_per_sample": 105
+  },
+  {
+   "workload": "r2c1d/4099",
+   "kind": "r2c1d",
+   "shape": [
+    4099
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "rfft",
+   "precision": "f64",
+   "nominal_flops": 122980.8241743199,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 292648.0571428572,
+   "min_ns": 289324.5857142857,
+   "max_ns": 320728.6857142857,
+   "p25_ns": 291422.72142857144,
+   "p75_ns": 296381.45,
+   "samples": 15,
+   "iters_per_sample": 70
+  },
+  {
+   "workload": "c2c2d/256x256",
+   "kind": "c2c2d",
+   "shape": [
+    256,
+    256
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft2 (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 5242880.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 555624.7916666666,
+   "min_ns": 552824.625,
+   "max_ns": 603151.1666666666,
+   "p25_ns": 554514.2916666667,
+   "p75_ns": 556250.5416666667,
+   "samples": 15,
+   "iters_per_sample": 24
+  },
+  {
+   "workload": "c2c2d/256x256",
+   "kind": "c2c2d",
+   "shape": [
+    256,
+    256
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft2",
+   "precision": "f64",
+   "nominal_flops": 5242880.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 753490.8,
+   "min_ns": 752087.7,
+   "max_ns": 788494.95,
+   "p25_ns": 752832.05,
+   "p75_ns": 754703.8999999999,
+   "samples": 15,
+   "iters_per_sample": 20
+  },
+  {
+   "workload": "c2c2d/1024x1024",
+   "kind": "c2c2d",
+   "shape": [
+    1024,
+    1024
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "fft2 (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 104857600.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 12861745.0,
+   "min_ns": 12394616.0,
+   "max_ns": 13543598.0,
+   "p25_ns": 12642572.5,
+   "p75_ns": 13113616.0,
+   "samples": 15,
+   "iters_per_sample": 1
+  },
+  {
+   "workload": "c2c2d/1024x1024",
+   "kind": "c2c2d",
+   "shape": [
+    1024,
+    1024
+   ],
+   "howmany": 1,
+   "impl": "numpy.fft",
+   "variant": "fft2",
+   "precision": "f64",
+   "nominal_flops": 104857600.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 17200821.0,
+   "min_ns": 16754358.0,
+   "max_ns": 20168624.0,
+   "p25_ns": 16928934.0,
+   "p75_ns": 17427402.5,
+   "samples": 15,
+   "iters_per_sample": 1
+  },
+  {
+   "workload": "dct2/1024",
+   "kind": "dct2",
+   "shape": [
+    1024
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "dct type=2, norm=None (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 25600.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 9465.589193825042,
+   "min_ns": 9438.67924528302,
+   "max_ns": 10097.28987993139,
+   "p25_ns": 9454.17667238422,
+   "p75_ns": 9502.261578044596,
+   "samples": 15,
+   "iters_per_sample": 1166
+  },
+  {
+   "workload": "dct2/65536",
+   "kind": "dct2",
+   "shape": [
+    65536
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "dct type=2, norm=None (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 2621440.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 586189.25,
+   "min_ns": 584044.5,
+   "max_ns": 648889.85,
+   "p25_ns": 584815.9,
+   "p75_ns": 587254.8,
+   "samples": 15,
+   "iters_per_sample": 20
+  },
+  {
+   "workload": "dct2/1000",
+   "kind": "dct2",
+   "shape": [
+    1000
+   ],
+   "howmany": 1,
+   "impl": "scipy.fft",
+   "variant": "dct type=2, norm=None (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 24914.460711655218,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 10451.584337349397,
+   "min_ns": 10387.085197934595,
+   "max_ns": 11451.288296041308,
+   "p25_ns": 10439.62091222031,
+   "p75_ns": 10465.297762478485,
+   "samples": 15,
+   "iters_per_sample": 1162
+  },
+  {
+   "workload": "batch_c2c/10000x64",
+   "kind": "batchC2c",
+   "shape": [
+    64
+   ],
+   "howmany": 10000,
+   "impl": "scipy.fft",
+   "variant": "fft(axis=-1) on 10000x64 array (workers=1)",
+   "precision": "f64",
+   "nominal_flops": 19200000.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 2265554.5,
+   "min_ns": 2189654.6666666665,
+   "max_ns": 2469718.6666666665,
+   "p25_ns": 2208568.416666667,
+   "p75_ns": 2285946.583333333,
+   "samples": 15,
+   "iters_per_sample": 6
+  },
+  {
+   "workload": "batch_c2c/10000x64",
+   "kind": "batchC2c",
+   "shape": [
+    64
+   ],
+   "howmany": 10000,
+   "impl": "numpy.fft",
+   "variant": "fft(axis=-1) on 10000x64 array",
+   "precision": "f64",
+   "nominal_flops": 19200000.0,
+   "rel_l2_error_vs_first": 0.0,
+   "status": "ok",
+   "median_ns": 3023836.2,
+   "min_ns": 2525991.8,
+   "max_ns": 3346838.4,
+   "p25_ns": 2911887.8,
+   "p75_ns": 3180155.5999999996,
+   "samples": 15,
+   "iters_per_sample": 5
+  }
+ ],
+ "signatures": {
+  "c2c1d/64": {
+   "energy": 2637.317310723116,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    42,
+    64,
+    126,
+    127
+   ],
+   "values": [
+    3.2780095136937453,
+    0.3142574220381572,
+    3.3449270835366485,
+    1.2072692297298764,
+    0.6738991986858249,
+    0.6940465343501363,
+    3.5333819446473145,
+    -0.5741639966223384
+   ]
+  },
+  "c2c1d/1024": {
+   "energy": 693908.9001971993,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    682,
+    1024,
+    2046,
+    2047
+   ],
+   "values": [
+    3.8426934273307833,
+    -0.09938392187129821,
+    3.843828977704604,
+    -0.13216933860878088,
+    1.9047410853265008,
+    -0.0420130075963141,
+    3.843641320933161,
+    -0.0666073150688251
+   ]
+  },
+  "c2c1d/65536": {
+   "energy": 2839967248.744991,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    43690,
+    65536,
+    131070,
+    131071
+   ],
+   "values": [
+    2.1749322703994682,
+    0.38538471807470775,
+    2.1749046273784023,
+    0.3847707260591932,
+    -1.9075035381165726,
+    -0.18283429329450562,
+    2.174960284153381,
+    0.38599872059097373
+   ]
+  },
+  "c2c1d/1048576": {
+   "energy": 727052943985.2676,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    699050,
+    1048576,
+    2097150,
+    2097151
+   ],
+   "values": [
+    1.4125197117767372,
+    -0.3002770772069053,
+    1.4125180973721418,
+    -0.3002355346788401,
+    2.470358135406805,
+    0.8796723333149347,
+    1.4125213264839913,
+    -0.3003186198719826
+   ]
+  },
+  "c2c1d/1000": {
+   "energy": 661082.2908402426,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    666,
+    1000,
+    1998,
+    1999
+   ],
+   "values": [
+    1.3149771759773063,
+    0.3102283050795157,
+    1.3134781790619292,
+    0.34564156442730143,
+    3.4429016708445883,
+    0.8104890381470735,
+    1.316748492240759,
+    0.2748608795897667
+   ]
+  },
+  "c2c1d/1009": {
+   "energy": 674096.8858618613,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    672,
+    1009,
+    2016,
+    2017
+   ],
+   "values": [
+    5.603350123228111,
+    0.3769717169013642,
+    5.602343440441273,
+    0.36637271017898765,
+    2.274273243120861,
+    0.059163996813968084,
+    5.607291611322848,
+    0.38761972306326076
+   ]
+  },
+  "c2c1d/4099": {
+   "energy": 11112424.38073146,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    2732,
+    4099,
+    8196,
+    8197
+   ],
+   "values": [
+    4.7422257654512485,
+    0.3776144739109507,
+    4.741633473542945,
+    0.372717884272094,
+    0.5100492172515345,
+    0.2369679983782472,
+    4.742983021626727,
+    0.382513977777833
+   ]
+  },
+  "c2c1d/30030": {
+   "energy": 596314442.5891573,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    20020,
+    30030,
+    60058,
+    60059
+   ],
+   "values": [
+    4.704075507794869,
+    -0.12017065366996382,
+    4.704079584530723,
+    -0.12090330897809154,
+    1.0496213406143386,
+    -0.450418293172574,
+    4.704074569548746,
+    -0.11943800738081234
+   ]
+  },
+  "r2c1d/1024": {
+   "energy": 327971.6113768708,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    342,
+    513,
+    1024,
+    1025
+   ],
+   "values": [
+    3.8426934273307833,
+    0.0,
+    3.8437351493188796,
+    -0.03278101176997872,
+    -0.47044810182401964,
+    -1.5023559975824088,
+    -0.0420130075963141,
+    0.0
+   ]
+  },
+  "r2c1d/65536": {
+   "energy": 1342135994.0995655,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    21846,
+    32769,
+    65536,
+    65537
+   ],
+   "values": [
+    2.1749322703994682,
+    0.0,
+    2.174932455765898,
+    -0.0006139972658836923,
+    -1.6589502536315215,
+    -0.2129383948824053,
+    -0.18283429329450562,
+    0.0
+   ]
+  },
+  "r2c1d/1048576": {
+   "energy": 343597829099.45807,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    349526,
+    524289,
+    1048576,
+    1048577
+   ],
+   "values": [
+    1.4125197117767372,
+    0.0,
+    1.412519711927939,
+    4.1542596645215327e-05,
+    -0.4235430396796174,
+    -1.56544792869254,
+    0.8796723333149347,
+    0.0
+   ]
+  },
+  "r2c1d/1000": {
+   "energy": 312417.7300259642,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    334,
+    501,
+    1000,
+    1001
+   ],
+   "values": [
+    1.3149771759773043,
+    0.0,
+    1.3151133356513465,
+    0.035390342418765916,
+    0.8070654945202894,
+    -2.298022554116873,
+    0.8104890381470751,
+    0.0
+   ]
+  },
+  "r2c1d/4099": {
+   "energy": 5251661.032953143,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    1366,
+    2050,
+    4098,
+    4099
+   ],
+   "values": [
+    4.742225765451238,
+    0.0,
+    4.742308247584855,
+    -0.004898046752879651,
+    -1.2117692078876978,
+    0.44583345065552765,
+    0.14138328991628765,
+    -0.0001663569786838348
+   ]
+  },
+  "c2c2d/256x256": {
+   "energy": 2839967248.7449903,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    43690,
+    65536,
+    131070,
+    131071
+   ],
+   "values": [
+    2.174932270399488,
+    0.38538471807471186,
+    2.180001770723641,
+    0.22783566410178846,
+    2.310433120396913,
+    0.4319860004729823,
+    2.2142820497802425,
+    0.664728720124653
+   ]
+  },
+  "c2c2d/1024x1024": {
+   "energy": 727052943985.2681,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    699050,
+    1048576,
+    2097150,
+    2097151
+   ],
+   "values": [
+    1.4125197117767172,
+    -0.30027707720693586,
+    1.411139408326708,
+    -0.2577490729084639,
+    0.7261361070883017,
+    64.20664211986235,
+    1.4024454763017715,
+    -0.35218843265945965
+   ]
+  },
+  "dct2/1024": {
+   "energy": 1311886.4419772974,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    341,
+    512,
+    1022,
+    1023
+   ],
+   "values": [
+    7.685386854661565,
+    4.1483680999769295,
+    7.687232978485143,
+    4.150644952581952,
+    -0.5996736796799902,
+    -2.404047107419377,
+    -0.0025505419394815654,
+    -0.00021181187416674518
+   ]
+  },
+  "dct2/65536": {
+   "energy": 5368543976.331406,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    21845,
+    32768,
+    65534,
+    65535
+   ],
+   "values": [
+    4.349864540799027,
+    7.483606088741186,
+    4.349864847667774,
+    7.483606931779249,
+    2.516566651001175,
+    0.3040168680672795,
+    -2.3168214369206908e-07,
+    -2.311946423283473e-05
+   ]
+  },
+  "dct2/1000": {
+   "energy": 1249669.606318895,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    333,
+    500,
+    998,
+    999
+   ],
+   "values": [
+    2.629954351954603,
+    9.204177872358418,
+    2.630436055378716,
+    9.209474910707018,
+    -1.329145662083896,
+    -2.1748814750441303,
+    -0.0020821735051459456,
+    -0.0004816852132529803
+   ]
+  },
+  "batch_c2c/10000x64": {
+   "energy": 27084791.708323043,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    426666,
+    640000,
+    1279998,
+    1279999
+   ],
+   "values": [
+    3.2780095136937453,
+    0.3142574220381572,
+    3.3449270835366485,
+    1.2072692297298764,
+    -1.6179302866420748,
+    3.610176411424433,
+    0.20432194559219696,
+    -0.5318740417832335
+   ]
+  }
+ }
+}

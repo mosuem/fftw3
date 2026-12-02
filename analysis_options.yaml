@@ -1,1 +1,7 @@
 include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    # Separate runner package with its own dependencies (see
+    # benchmark/run.sh); analyze it from benchmark/dart after `dart pub get`.
+    - benchmark/**

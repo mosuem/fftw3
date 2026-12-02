@@ -1,0 +1,25 @@
+name: fftw3_benchmark
+description: >
+  Benchmark runner comparing package:fftw3 against other Dart FFT packages.
+  Not published; lives outside the fftw3 package's dependency graph.
+publish_to: none
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  complex: 0.8.0
+  ffi: ^2.2.0
+  fft: 0.5.1
+  fftea: 1.5.0+1
+  fftw3:
+    path: ../..
+  pocketfft: 0.2.0
+
+dev_dependencies:
+  lints: ^6.0.0
+
+hooks:
+  user_defines:
+    fftw3:
+      buildMode: system

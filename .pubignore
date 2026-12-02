@@ -1,0 +1,24 @@
+# Dart / Pub tooling & build artifacts
+.dart_tool/
+.packages
+build/
+pubspec.lock
+doc/api/
+
+# OS & editor scratch files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Native binaries
+*.so
+*.so.*
+*.dylib
+*.dll
+
+# Publishing only (.pubignore replaces .gitignore for `dart pub publish`):
+# the benchmark runner is a separate unpublished package with its own
+# dependencies; only the results document is shipped.
+/benchmark/*
+!/benchmark/RESULTS.md

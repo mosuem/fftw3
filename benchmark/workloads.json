@@ -1,0 +1,16 @@
+{
+  "comment": "Shared workload definitions for benchmark/dart (Dart runner) and benchmark/scipy_bench.py. Inputs are generated deterministically from the element index (see input formula in RESULTS.md).",
+  "timing": {
+    "warmup_ms": 100,
+    "min_sample_ms": 20,
+    "samples": 15,
+    "min_samples": 5,
+    "max_seconds_per_case": 4.0
+  },
+  "c2c1d": [64, 1024, 65536, 1048576, 1000, 1009, 4099, 30030],
+  "r2c1d": [1024, 65536, 1048576, 1000, 4099],
+  "c2c2d": [[256, 256], [1024, 1024]],
+  "dct2": [1024, 65536, 1000],
+  "batch_c2c": [{"n": 64, "howmany": 10000}],
+  "fft_package_max_n": 65536
+}

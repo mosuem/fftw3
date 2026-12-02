@@ -61,6 +61,24 @@ void main() {
 }
 ```
 
+## Benchmarks
+
+[`benchmark/RESULTS.md`](benchmark/RESULTS.md) compares this package (raw
+FFI, `FftPlan.execute`/`executeList`, one-shot helpers, `FFTW_ESTIMATE` vs
+`FFTW_MEASURE`, f64 and f32) with pub.dev's `pocketfft`, `fftea` and `fft`,
+and with SciPy/NumPy, on 1D, 2D, real, DCT-II and batched workloads, all
+single-threaded and AOT-compiled. Every implementation is checked for
+numerical agreement before it is timed.
+
+In short, with a reusable `FFTW_MEASURE` plan on `AlignedBuffer`s, the
+wrapper adds no measurable overhead over raw FFI for n ≥ 1000 (about 25 ns per
+call). In every workload measured it was 1.3–3.2× faster than `pocketfft`, 6–25×
+faster than `fftea`, and 1.1–2.2× faster than SciPy at large sizes. The costs to
+watch are planning, the copies made by `executeList`, and ESTIMATE plans for 2D
+transforms, which were slower than `pocketfft` in this run. `FFTW_MEASURE`
+planning can take seconds for large sizes, and `fft1d` and friends re-plan on
+every call. Reproduce with `PYTHON=/path/to/python benchmark/run.sh`.
+
 ## Testing and conformance
 
 `dart test` runs three layers:
