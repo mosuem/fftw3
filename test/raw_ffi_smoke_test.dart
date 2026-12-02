@@ -56,19 +56,19 @@ void main() {
       expect(dPtr, isNot(ffi.nullptr));
       expect(fPtr, isNot(ffi.nullptr));
       try {
-        // The alignment modulus depends on which SIMD extensions the library
-        // was built with (8 bytes for a scalar double build, 16 or 32 with
-        // SIMD), so probe misalignment with a one-byte offset, which is
-        // misaligned for every build.
+        // FFTW reports alignment modulo 16 bytes when built with SIMD and
+        // disables the alignment machinery (always 0) in scalar builds such
+        // as Homebrew's or the Windows arm64 artifacts, so a one-byte offset
+        // reads as either 1 or 0 depending on the build.
         expect(fftw_alignment_of(dPtr), 0);
         expect(
           fftw_alignment_of(ffi.Pointer.fromAddress(dPtr.address + 1)),
-          isNot(0),
+          anyOf(0, 1),
         );
         expect(fftwf_alignment_of(fPtr), 0);
         expect(
           fftwf_alignment_of(ffi.Pointer.fromAddress(fPtr.address + 1)),
-          isNot(0),
+          anyOf(0, 1),
         );
       } finally {
         fftw_free(dPtr.cast());
