@@ -174,12 +174,16 @@ jobs:
 
   build-ios:
     name: Build iOS (${{ matrix.variant }})
-    runs-on: macos-15
+    # Cross-compiles; the Intel runner also runs the x64 simulator natively and
+    # spreads the load away from the (capacity constrained) arm64 macOS pool.
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - variant: ios-arm64
+            runner: macos-15-intel
+            simulator_smoke: false
             sdk: iphoneos
             host: aarch64-apple-darwin
             clang_target: arm64-apple-ios12.0
@@ -188,6 +192,8 @@ jobs:
             double_out: libfftw3-ios-arm64.dylib
             float_out: libfftw3f-ios-arm64.dylib
           - variant: ios-arm64-sim
+            runner: macos-15
+            simulator_smoke: true
             sdk: iphonesimulator
             host: aarch64-apple-darwin
             clang_target: arm64-apple-ios12.0-simulator
@@ -196,6 +202,8 @@ jobs:
             double_out: libfftw3-ios-arm64-sim.dylib
             float_out: libfftw3f-ios-arm64-sim.dylib
           - variant: ios-x64-sim
+            runner: macos-15-intel
+            simulator_smoke: true
             sdk: iphonesimulator
             host: x86_64-apple-darwin
             clang_target: x86_64-apple-ios12.0-simulator
@@ -231,6 +239,30 @@ jobs:
             otool -l "$f" | grep -A4 LC_BUILD_VERSION | tee /dev/stderr \
               | grep -qE "platform ${{ matrix.build_platform }}$"
           done
+
+      - name: Smoke-test artifacts in the iOS simulator
+        # Device builds cannot run on the runner; each simulator build runs on
+        # a runner of its own architecture.
+        if: matrix.simulator_smoke
+        timeout-minutes: 15
+        run: |
+          set -euxo pipefail
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          CC="$(xcrun --sdk iphonesimulator -f clang) -target ${{ matrix.clang_target }} -isysroot ${SDK}"
+          ${CC} -O2 -o smoke_d .github/smoke/fftw_smoke.c
+          ${CC} -O2 -DSMOKE_FLOAT -o smoke_f .github/smoke/fftw_smoke.c
+          codesign --force --sign - smoke_d smoke_f
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, ds in sorted(devices.items(), reverse=True)
+                     if "iOS" in runtime for d in ds if "iPhone" in d["name"]))
+          ')"
+          xcrun simctl boot "${UDID}" || true
+          xcrun simctl bootstatus "${UDID}" -b
+          xcrun simctl spawn "${UDID}" "$PWD/smoke_d" "$PWD/artifacts/${{ matrix.double_out }}"
+          xcrun simctl spawn "${UDID}" "$PWD/smoke_f" "$PWD/artifacts/${{ matrix.float_out }}"
+          xcrun simctl shutdown "${UDID}" || true
 
       - name: Upload iOS artifacts
         uses: actions/upload-artifact@v7
