@@ -35,10 +35,13 @@ hooks:
 
 ## Status
 
-Pre-release. Prebuilt binaries for the default `fetch` mode have **not** been
-published yet (`lib/src/hook_helpers/hashes.dart` still holds placeholder
-digests, so `fetch` fails closed). Until a release is cut, use `system` or
-`local` mode.
+Pre-release (`0.1.0`). Prebuilt FFTW 3.3.10 shared libraries (double and single
+precision, with combined threads) for all 11 supported targets (22 binaries plus
+`SHA256SUMS.txt`) are published on the
+[`v0.1.0` GitHub Release](https://github.com/mosuem/fftw3/releases/tag/v0.1.0)
+and pinned by SHA-256 in `lib/src/hook_helpers/hashes.dart`. The default `fetch`
+mode downloads and verifies them automatically; `system` and `local` modes are
+also supported.
 
 ## Example
 
