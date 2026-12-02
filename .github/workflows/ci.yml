@@ -33,6 +33,25 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           brew install fftw
+          # Homebrew ships the planner thread-safety symbols in the separate
+          # *_threads dylibs and they are not on the dyld search path, so
+          # point the system-mode hook at them by absolute path.
+          dir="$(brew --prefix fftw)/lib"
+          test -f "$dir/libfftw3_threads.dylib"
+          test -f "$dir/libfftw3f_threads.dylib"
+          printf '      doubleLibrary: %s\n      floatLibrary: %s\n' "$dir/libfftw3_threads.dylib" "$dir/libfftw3f_threads.dylib" >> pubspec.yaml
+          tail -n 6 pubspec.yaml
+
+      - name: Setup Python for the reference oracle
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install NumPy and SciPy (conformance reference oracle)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy
+          echo "ORACLE_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
 
       - name: Setup Dart SDK
         uses: dart-lang/setup-dart@v1
@@ -48,5 +67,5 @@ jobs:
       - name: Run static analysis
         run: dart analyze --fatal-infos
 
-      - name: Run unit tests
+      - name: Run unit, hook, and conformance tests
         run: dart test -r expanded

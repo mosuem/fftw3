@@ -18,7 +18,33 @@ Configured under `hooks.user_defines.fftw3`:
 - `system`: Dynamically loads system `fftw3_threads` / `fftw3f_threads` (`DynamicLoadingSystem`).
 - `local`: Bundles local libraries via `localDoublePath` / `localFloatPath` or `localPath`.
 
+### Using a system install
+
+```yaml
+# pubspec.yaml of the application (or workspace root)
+hooks:
+  user_defines:
+    fftw3:
+      buildMode: system
+      # Optional overrides (library name or absolute path). The libraries must
+      # export the threads API (`fftw_make_planner_thread_safe`); Homebrew
+      # keeps it in the separate *_threads dylibs:
+      # doubleLibrary: /opt/homebrew/opt/fftw/lib/libfftw3_threads.dylib
+      # floatLibrary: /opt/homebrew/opt/fftw/lib/libfftw3f_threads.dylib
+```
+
+## Status
+
+Pre-release. Prebuilt binaries for the default `fetch` mode have **not** been
+published yet (`lib/src/hook_helpers/hashes.dart` still holds placeholder
+digests, so `fetch` fails closed). Until a release is cut, use `system` or
+`local` mode.
+
 ## Example
+
+See [`example/fftw3_example.dart`](example/fftw3_example.dart) for a runnable
+tour (`dart run example/fftw3_example.dart`).
+
 
 ```dart
 import 'dart:typed_data';
@@ -30,4 +56,25 @@ void main() {
   final scaledBack = irfft1d(spectrum, signal.length);
   print(scaledBack.map((v) => v / signal.length).toList()); // [1, 2, 3, 4]
 }
+```
+
+## Testing and conformance
+
+`dart test` runs three layers:
+
+- `test/hook_test.dart`: build-hook modes, download/caching, SHA-256 checks.
+- `test/raw_ffi_smoke_test.dart`, `test/fftw3_api_test.dart`: binding ABI and
+  API smoke tests.
+- `test/conformance/`: a differential suite (tags `tier1`..`tier4`) that
+  compares C2C, R2C, C2R, R2R, and batched strided transforms in both
+  precisions against SciPy via `tool/oracle/oracle.py`, plus signal invariants
+  (Parseval, round-trip scaling, linearity).
+
+The conformance layer needs Python 3 with `numpy` and `scipy`. Point
+`ORACLE_PYTHON` at the interpreter if it is not the `python3` on `PATH`:
+
+```sh
+python3 -m pip install numpy scipy
+ORACLE_PYTHON="$(command -v python3)" dart test
+dart test -t tier1          # a single tier
 ```

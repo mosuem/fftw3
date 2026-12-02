@@ -1,3 +1,7 @@
+# NOTE: This workflow has not been executed end-to-end yet. It documents the
+# intended 11-target build matrix and release flow; the upstream source
+# checkout and per-target build recipes still need to be completed and
+# validated before the first release tag is pushed.
 name: Build and Release FFTW3 Prebuilt Artifacts
 
 on:
