@@ -1,0 +1,90 @@
+name: Fftw3DoubleBindings
+description: Raw double-precision FFTW3 bindings (`fftw_*`).
+output: 'lib/src/bindings/fftw3_double_bindings.g.dart'
+ffi-native:
+  asset-id: 'package:fftw3/src/bindings/fftw3_double_bindings.g.dart'
+headers:
+  entry-points:
+    - 'third_party/headers/fftw3.h'
+  include-directives:
+    - 'third_party/headers/fftw3.h'
+compiler-opts:
+  - '-DFFTW_NO_Complex'
+compiler-opts-automatic:
+  macos:
+    include-c-standard-library: true
+exclude-all-by-default: true
+silence-enum-warning: true
+sort: true
+library-imports:
+  fftw_types: 'package:fftw3/src/bindings/fftw_types.dart'
+type-map:
+  typedefs:
+    'fftw_complex':
+      lib: 'fftw_types'
+      c-type: 'fftw_complex'
+      dart-type: 'fftw_complex'
+functions:
+  include:
+    - 'fftw_malloc'
+    - 'fftw_free'
+    - 'fftw_alloc_real'
+    - 'fftw_alloc_complex'
+    - 'fftw_plan_dft_1d'
+    - 'fftw_plan_dft_2d'
+    - 'fftw_plan_dft_3d'
+    - 'fftw_plan_dft'
+    - 'fftw_plan_many_dft'
+    - 'fftw_plan_dft_r2c_1d'
+    - 'fftw_plan_dft_r2c_2d'
+    - 'fftw_plan_dft_r2c_3d'
+    - 'fftw_plan_dft_r2c'
+    - 'fftw_plan_many_dft_r2c'
+    - 'fftw_plan_dft_c2r_1d'
+    - 'fftw_plan_dft_c2r_2d'
+    - 'fftw_plan_dft_c2r_3d'
+    - 'fftw_plan_dft_c2r'
+    - 'fftw_plan_many_dft_c2r'
+    - 'fftw_plan_r2r_1d'
+    - 'fftw_plan_r2r_2d'
+    - 'fftw_plan_r2r_3d'
+    - 'fftw_plan_r2r'
+    - 'fftw_plan_many_r2r'
+    - 'fftw_execute'
+    - 'fftw_execute_dft'
+    - 'fftw_execute_dft_r2c'
+    - 'fftw_execute_dft_c2r'
+    - 'fftw_execute_r2r'
+    - 'fftw_destroy_plan'
+    - 'fftw_cleanup'
+    - 'fftw_make_planner_thread_safe'
+    - 'fftw_init_threads'
+    - 'fftw_plan_with_nthreads'
+    - 'fftw_cleanup_threads'
+    - 'fftw_alignment_of'
+structs:
+  include:
+    - 'fftw_plan_s'
+typedefs:
+  include:
+    - 'fftw_plan'
+enums:
+  include:
+    - 'fftw_r2r_kind_do_not_use_me'
+  as-int:
+    include:
+      - 'fftw_r2r_kind_do_not_use_me'
+macros:
+  include:
+    - 'FFTW_FORWARD'
+    - 'FFTW_BACKWARD'
+    - 'FFTW_NO_TIMELIMIT'
+    - 'FFTW_MEASURE'
+    - 'FFTW_DESTROY_INPUT'
+    - 'FFTW_UNALIGNED'
+    - 'FFTW_CONSERVE_MEMORY'
+    - 'FFTW_EXHAUSTIVE'
+    - 'FFTW_PRESERVE_INPUT'
+    - 'FFTW_PATIENT'
+    - 'FFTW_ESTIMATE'
+    - 'FFTW_WISDOM_ONLY'

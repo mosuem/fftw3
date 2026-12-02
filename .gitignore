@@ -1,0 +1,18 @@
+# Dart / Pub tooling & build artifacts
+.dart_tool/
+.packages
+build/
+pubspec.lock
+doc/api/
+
+# OS & editor scratch files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Native binaries
+*.so
+*.so.*
+*.dylib
+*.dll

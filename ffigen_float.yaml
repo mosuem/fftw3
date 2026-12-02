@@ -1,0 +1,74 @@
+name: Fftw3FloatBindings
+description: Raw single-precision FFTW3 bindings (`fftwf_*`).
+output: 'lib/src/bindings/fftw3_float_bindings.g.dart'
+ffi-native:
+  asset-id: 'package:fftw3/src/bindings/fftw3_float_bindings.g.dart'
+headers:
+  entry-points:
+    - 'third_party/headers/fftw3.h'
+  include-directives:
+    - 'third_party/headers/fftw3.h'
+compiler-opts:
+  - '-DFFTW_NO_Complex'
+compiler-opts-automatic:
+  macos:
+    include-c-standard-library: true
+exclude-all-by-default: true
+silence-enum-warning: true
+sort: true
+library-imports:
+  fftw_types: 'package:fftw3/src/bindings/fftw_types.dart'
+type-map:
+  typedefs:
+    'fftwf_complex':
+      lib: 'fftw_types'
+      c-type: 'fftwf_complex'
+      dart-type: 'fftwf_complex'
+functions:
+  include:
+    - 'fftwf_malloc'
+    - 'fftwf_free'
+    - 'fftwf_alloc_real'
+    - 'fftwf_alloc_complex'
+    - 'fftwf_plan_dft_1d'
+    - 'fftwf_plan_dft_2d'
+    - 'fftwf_plan_dft_3d'
+    - 'fftwf_plan_dft'
+    - 'fftwf_plan_many_dft'
+    - 'fftwf_plan_dft_r2c_1d'
+    - 'fftwf_plan_dft_r2c_2d'
+    - 'fftwf_plan_dft_r2c_3d'
+    - 'fftwf_plan_dft_r2c'
+    - 'fftwf_plan_many_dft_r2c'
+    - 'fftwf_plan_dft_c2r_1d'
+    - 'fftwf_plan_dft_c2r_2d'
+    - 'fftwf_plan_dft_c2r_3d'
+    - 'fftwf_plan_dft_c2r'
+    - 'fftwf_plan_many_dft_c2r'
+    - 'fftwf_plan_r2r_1d'
+    - 'fftwf_plan_r2r_2d'
+    - 'fftwf_plan_r2r_3d'
+    - 'fftwf_plan_r2r'
+    - 'fftwf_plan_many_r2r'
+    - 'fftwf_execute'
+    - 'fftwf_execute_dft'
+    - 'fftwf_execute_dft_r2c'
+    - 'fftwf_execute_dft_c2r'
+    - 'fftwf_execute_r2r'
+    - 'fftwf_destroy_plan'
+    - 'fftwf_cleanup'
+    - 'fftwf_make_planner_thread_safe'
+    - 'fftwf_init_threads'
+    - 'fftwf_plan_with_nthreads'
+    - 'fftwf_cleanup_threads'
+    - 'fftwf_alignment_of'
+structs:
+  include:
+    - 'fftwf_plan_s'
+typedefs:
+  include:
+    - 'fftwf_plan'
+enums:
+  as-int:
+    include:
+      - 'fftw_r2r_kind_do_not_use_me'
