@@ -55,7 +55,7 @@ jobs:
             float_out: libfftw3f-linux-arm64.so
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download and verify FFTW source
         shell: bash
@@ -103,7 +103,7 @@ jobs:
           ./smoke_f "$PWD/artifacts/${{ matrix.float_out }}"
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: artifacts/*
@@ -132,7 +132,7 @@ jobs:
             float_out: libfftw3f-macos-x64.dylib
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download and verify FFTW source
         run: .github/scripts/fetch_fftw_source.sh
@@ -166,7 +166,7 @@ jobs:
           ./smoke_f "$PWD/artifacts/${{ matrix.float_out }}"
 
       - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.arch }}
           path: artifacts/*
@@ -205,7 +205,7 @@ jobs:
             float_out: libfftw3f-ios-x64-sim.dylib
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download and verify FFTW source
         run: .github/scripts/fetch_fftw_source.sh
@@ -233,7 +233,7 @@ jobs:
           done
 
       - name: Upload iOS artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.variant }}
           path: artifacts/*
@@ -258,7 +258,7 @@ jobs:
             float_out: libfftw3f-android-x64.so
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
@@ -301,7 +301,7 @@ jobs:
           done
 
       - name: Upload Android artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-${{ matrix.arch }}
           path: artifacts/*
@@ -334,7 +334,7 @@ jobs:
         shell: bash
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup MSVC developer environment
         uses: ilammy/msvc-dev-cmd@v1
@@ -399,7 +399,7 @@ jobs:
           ./smoke_f.exe "artifacts/${{ matrix.float_out }}"
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.arch }}
           path: artifacts/*
@@ -411,10 +411,10 @@ jobs:
     needs: [build-linux, build-macos, build-ios, build-android, build-windows]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
@@ -476,7 +476,7 @@ jobs:
           cat /tmp/hashes.dart
 
       - name: Upload release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-bundle
           path: release-assets/*
@@ -489,7 +489,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - name: Download release bundle
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-bundle
           path: release-assets
