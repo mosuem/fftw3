@@ -83,7 +83,17 @@ void main() {
     });
 
     test('hashes.dart matches version and all 22 release artifacts', () {
-      expect(version, 'v0.1.0');
+      // Either a manual `v*` release or one published by artifacts-build.yml
+      // on main (`binaries-<fftw version>-<date>-<commit>`).
+      expect(Fftw3BuildOptions.validateReleaseVersion(version), version);
+      expect(
+        version,
+        matches(
+          RegExp(
+            r'^(v\d+\.\d+\.\d+|binaries-\d+\.\d+\.\d+-\d{8}-[0-9a-f]{12})$',
+          ),
+        ),
+      );
       expect(fileHashes.length, 22);
       expect(fileHashes.keys.toList(), equals(allReleaseArtifacts));
 
