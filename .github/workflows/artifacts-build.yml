@@ -18,7 +18,6 @@
 #   `binaries-<fftw version>-<date>-<commit>` pre-release, and the `pin` job
 #   opens a pull request that pins their SHA-256 hashes in
 #   lib/src/hook_helpers/hashes.dart.
-# - Pushing a `v*` tag publishes a release under that tag instead.
 #
 # tool/check_prebuilt_binaries.sh (run by ci.yml) fails a non-`-wip` package
 # version whose pinned libraries were built from another FFTW release, so merge
@@ -31,8 +30,6 @@ on:
     paths:
       - '.github/workflows/artifacts-build.yml'
       - '.github/scripts/**'
-    tags:
-      - 'v*'
   pull_request:
     branches: [main]
   workflow_dispatch:

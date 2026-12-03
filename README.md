@@ -83,7 +83,11 @@ pull-requests, and workflows write access - otherwise the update PR cannot be
 pushed (it edits a workflow file), and the bot PRs do not trigger CI and cannot
 be auto-merged.
 
-Publishing a new version to pub.dev is still done by hand.
+Releases happen the same way. Once a pin PR lands, `release.yml` opens a PR
+which turns the `-wip` version into a release version, and it merges itself
+like the others. The release version on main then gets a `v<version>` tag, and
+`publish.yaml` publishes that tag to pub.dev through pub.dev's automated
+publishing. To release other changes, run `release.yml` by hand.
 
 ## Example
 

@@ -4,6 +4,7 @@
   and pinning their hashes. PRs now check the package version with
   dart_apitool.
 - Update the prebuilt libraries to FFTW 3.3.11.
+- Publish new versions to pub.dev automatically after new prebuilt binaries land.
 
 ## 0.1.0
 
