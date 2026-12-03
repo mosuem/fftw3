@@ -508,6 +508,9 @@ jobs:
       - name: Download all artifacts
         uses: actions/download-artifact@v8
         with:
+          # Only the per-target libraries: a re-run also sees the artifacts
+          # uploaded by earlier attempts of this run.
+          pattern: '{linux,macos,ios,android,windows}-*'
           path: release-assets
           merge-multiple: true
 
