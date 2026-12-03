@@ -1,3 +1,7 @@
+## 0.1.1-wip
+
+- Automate upstream FFTW updates, binary releases, and hash pinning, and check the package version with dart_apitool on pull requests.
+
 ## 0.1.0
 
 - Initial release.

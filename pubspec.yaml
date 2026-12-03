@@ -2,7 +2,7 @@ name: fftw3
 description: >
   Dart FFI bindings and thread-safe high-level FFT API for FFTW3
   (double and single precision), distributed with native build hooks.
-version: 0.1.0
+version: 0.1.1-wip
 repository: https://github.com/mosuem/fftw3
 
 platforms:

@@ -69,3 +69,21 @@ jobs:
 
       - name: Run unit, hook, and conformance tests
         run: dart test -r expanded
+
+  # The `fetch` build mode downloads the libraries pinned in hashes.dart, which
+  # artifacts-build.yml builds from the upstream release it pins. A release of
+  # the package mustn't ship libraries of another FFTW release, so this fails
+  # once the version is no longer a -wip one (like package:boring).
+  prebuilt-binaries:
+    name: Check that the pinned libraries match the upstream release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check the pinned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tool/check_prebuilt_binaries.sh
