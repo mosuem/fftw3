@@ -1,4 +1,4 @@
-## 0.1.2-wip
+## 0.1.2
 
 - Add status badges to the README.
 - Use the prebuilt libraries of `binaries-3.3.11-20261203-7e659c819a55`.
