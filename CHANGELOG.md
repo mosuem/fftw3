@@ -1,6 +1,7 @@
 ## 0.1.1-wip
 
 - Automate upstream FFTW updates, binary releases, and hash pinning, and check the package version with dart_apitool on pull requests.
+- Update the prebuilt libraries to FFTW 3.3.11.
 
 ## 0.1.0
 

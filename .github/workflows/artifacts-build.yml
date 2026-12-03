@@ -50,11 +50,11 @@ permissions:
   contents: write
 
 env:
-  FFTW_VERSION: '3.3.10'
-  # Published upstream checksums for fftw-3.3.10.tar.gz
-  # (https://www.fftw.org/fftw-3.3.10.tar.gz.md5sum).
-  FFTW_SHA256: '56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467'
-  FFTW_MD5: '8ccbf6a5ea78a16dbc3e1306e234cc5c'
+  FFTW_VERSION: '3.3.11'
+  # Published upstream checksums for fftw-3.3.11.tar.gz
+  # (https://www.fftw.org/fftw-3.3.11.tar.gz.md5sum).
+  FFTW_SHA256: '5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1'
+  FFTW_MD5: '40ec8d0447d03b8f01f8c90aa77bd16f'
 
 jobs:
   build-linux:
