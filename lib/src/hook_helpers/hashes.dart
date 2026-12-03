@@ -3,17 +3,17 @@
 //
 // ignore_for_file: public_member_api_docs
 
-const String version = 'v0.1.0';
+const String version = 'binaries-3.3.10-20261203-d8af1eb3215e';
 
 const Map<String, String> fileHashes = <String, String>{
   'fftw3-windows-arm64.dll':
-      '26c7409bee0a12d6605b187ebff68ac46ce77f971b03dbe54dff5162e1ca466e',
+      '9fe5a66e69f588d1192dfafe06838aa8e064e8f3aa7c25cafb9938ea9e3d0d81',
   'fftw3-windows-x64.dll':
-      'e899965c6c45f408df5e512e899ad773a37b30fe26f5cb92e9f396a0a859717b',
+      '0ad9990bfd0773a2c779b21242f53f164b345d25107c2d05d0251f6bf7936ff0',
   'fftw3f-windows-arm64.dll':
-      '301ae6ea27c94c5b21d92ad394ef55762ad6c5017d9c63e0c9411dd0782f4d55',
+      'ef70ca137a46245fd414c3292c45a0e397bd36fe813825f6512b2434d12d481a',
   'fftw3f-windows-x64.dll':
-      '7beec6e2811835d2ac061825698273e393d307cd4916c7a76d11e8d38fd80749',
+      '3bd634ffed2c6ab62951c5aa05946ee70dc251567715a3b82dde6e4f72c42359',
   'libfftw3-android-arm64.so':
       'f05a676d302cf1132821602668db62df72d2231c1413c9822d596591e01ee279',
   'libfftw3-android-x64.so':
@@ -27,7 +27,7 @@ const Map<String, String> fileHashes = <String, String>{
   'libfftw3-linux-arm64.so':
       '7080b49335356c44c655680bc4de0e3ae1eb3daaa75af6bd4ad80f89db284b30',
   'libfftw3-linux-x64.so':
-      'f604aa0217fede9199cca8d2ed6b9776c3c51a6f1e3fa8d3289453c7a5adcbf3',
+      'cac8c74e038a902508124202be685da0c3b61a7283c3fc4c1ebc060eb32626c8',
   'libfftw3-macos-arm64.dylib':
       '07ca1453c8ba7b361fe4ccdafaceb3033b4b129019e1a62d369957996bbeb8e4',
   'libfftw3-macos-x64.dylib':
@@ -45,7 +45,7 @@ const Map<String, String> fileHashes = <String, String>{
   'libfftw3f-linux-arm64.so':
       '6565d0362ec5d11a659e576cd56f8c4942dda913db943d8f3ea54e1f71d01b28',
   'libfftw3f-linux-x64.so':
-      '712c35c54fbaf9044cc2e80ed2405cf1ec7432544f8f391f75166bd89c490a41',
+      '90f978824a1bf1f71f51a3e611e126d1d048dccd491a7287ab1aca951f1779c0',
   'libfftw3f-macos-arm64.dylib':
       'c2788ea7d6a829413d8eff88a6e8c8b28d73279a7785419a81fa40a698258cde',
   'libfftw3f-macos-x64.dylib':
