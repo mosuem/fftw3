@@ -1,7 +1,7 @@
 # Re-runs jobs which GitHub cancelled because no runner picked them up (this
 # happens with the macOS runners), so that bot pull requests do not get stuck
 # on a required check until someone re-runs it by hand. Runs of outdated
-# commits, and jobs cancelled for other reasons, are left alone.
+# pull request commits, and jobs cancelled for other reasons, are left alone.
 name: Re-run jobs without a runner
 permissions:
   contents: read
@@ -40,10 +40,16 @@ jobs:
             echo "Run of a fork, skipping."
             exit 0
           fi
-          current="$(gh api "repos/$GH_REPO/commits/$HEAD_BRANCH" --jq .sha 2>/dev/null || true)"
-          if [ "$current" != "$HEAD_SHA" ]; then
-            echo "$HEAD_SHA is no longer the head of $HEAD_BRANCH, skipping."
-            exit 0
+          # On pull request branches, a newer push supersedes the run. On the
+          # default branch, later commits do not rebuild the binaries, so older
+          # runs still matter there.
+          default_branch="$(gh api "repos/$GH_REPO" --jq .default_branch)"
+          if [ "$HEAD_BRANCH" != "$default_branch" ]; then
+            current="$(gh api "repos/$GH_REPO/commits/$HEAD_BRANCH" --jq .sha 2>/dev/null || true)"
+            if [ "$current" != "$HEAD_SHA" ]; then
+              echo "$HEAD_SHA is no longer the head of $HEAD_BRANCH, skipping."
+              exit 0
+            fi
           fi
           stuck="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --paginate \
             --jq '.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0) | .name')"
