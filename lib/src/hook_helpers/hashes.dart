@@ -3,51 +3,51 @@
 //
 // ignore_for_file: public_member_api_docs
 
-const String version = 'v0.1.0';
+const String version = 'binaries-3.3.11-20261203-dbf36eea6565';
 
 const Map<String, String> fileHashes = <String, String>{
   'fftw3-windows-arm64.dll':
-      '26c7409bee0a12d6605b187ebff68ac46ce77f971b03dbe54dff5162e1ca466e',
+      'bcce8c9b4e8a2b4134e9be687d0a80f62c1c23e5f00bab7134ad8931583e2981',
   'fftw3-windows-x64.dll':
-      'e899965c6c45f408df5e512e899ad773a37b30fe26f5cb92e9f396a0a859717b',
+      '08a8a5280f59fcc69a478103ed27bb0ea737ee2b952c67a7d8d207faf7e448ac',
   'fftw3f-windows-arm64.dll':
-      '301ae6ea27c94c5b21d92ad394ef55762ad6c5017d9c63e0c9411dd0782f4d55',
+      '6392906e37a6829daac73ea1d13da0b113303b6ebb19979a4f8f9546d22f10fa',
   'fftw3f-windows-x64.dll':
-      '7beec6e2811835d2ac061825698273e393d307cd4916c7a76d11e8d38fd80749',
+      '6c8d0f4c50fd575e2de6832b766ac1b0ba16022d6f5b1a3d2f5a81c2ba95f6a3',
   'libfftw3-android-arm64.so':
-      'f05a676d302cf1132821602668db62df72d2231c1413c9822d596591e01ee279',
+      '65a7ee1e8146c039a09c9f58225e5d814f889c939df6cab52646e5bde6ee718e',
   'libfftw3-android-x64.so':
-      '00453ccdc4a2c5a6529692ef5d32b798364a71bad3ddd19b5d5fb12423d867cd',
+      '4eac44ce812ef48805d6f2b88faef1c2585253d651eff13fc66b4411b359f98f',
   'libfftw3-ios-arm64-sim.dylib':
-      '1df7fdda2d6ea1ecf842fa630fb8962ce501ff1b2a59f9f77fda1b513df178d0',
+      '4e643685abfa7d4ac3143c91f660804cbec734650da0b87fe9070c585bc66f3f',
   'libfftw3-ios-arm64.dylib':
-      '4bc5567fd20dcd3f839d4f22998f0f59a0f88d9fafd56e318ec5d4183b0cca9f',
+      '7cc064bc445bb5f5dcf7b61b774196b87e428f3a22e4c4996db5f62d336c59bf',
   'libfftw3-ios-x64-sim.dylib':
-      '060e1e58a5e3a1c6f74c43e185107e9be1073af8ef0d20ec2c9ef207adf84c43',
+      'a4b81baae8d0881e8dcd671cac3f3e354449cbab09dcab6a691605bd3e9bac2c',
   'libfftw3-linux-arm64.so':
-      '7080b49335356c44c655680bc4de0e3ae1eb3daaa75af6bd4ad80f89db284b30',
+      'c61d53e9b61d8817a4ec6db133daab3a8898ce4762a41545a00711db3e1c9391',
   'libfftw3-linux-x64.so':
-      'f604aa0217fede9199cca8d2ed6b9776c3c51a6f1e3fa8d3289453c7a5adcbf3',
+      '09d12ef46abd9ae42721416dce64db336d3a3677fa48dd11158d5ebd98879b19',
   'libfftw3-macos-arm64.dylib':
-      '07ca1453c8ba7b361fe4ccdafaceb3033b4b129019e1a62d369957996bbeb8e4',
+      '2ba497497dcb5d11ebd46d6e32e0dfa248632e358f50783854dbf5081b8f3032',
   'libfftw3-macos-x64.dylib':
-      'dd812f2bfb59d880a5acf3a1dc3a8e7d9d8d0503aa2015a6f34b41aad1ff3a0f',
+      'e3ca88bfd57dede2a5294460e3e1b3fa4113b8dfa080bab83ea78523ddd07c0f',
   'libfftw3f-android-arm64.so':
-      '61465acb830993654f2fa52f59fab88c7c5da37889476e391944f62550d14de1',
+      '0171c98b444d6b8e3398f19bb356d2ac049369c51c1fd8bacf6e3b2e8b7cc5eb',
   'libfftw3f-android-x64.so':
-      '7c8d0dea03306919994aff18c83b518d109760d514db8f05c1cc4381520e8780',
+      'ec008897f73f2816f2258d7368f7cf29d91eb14ef45479c5361ec868e59ae550',
   'libfftw3f-ios-arm64-sim.dylib':
-      'e18021e5876cd9fab70505136948fbdca26261390ac36b594c7bf7a248067823',
+      '4807cf2f8379a7270b0a874f08cc1662602f77b0b5228eded552d853c72dde79',
   'libfftw3f-ios-arm64.dylib':
-      'be2274e339c8e1e65f384ec9239b739c9f1e9cf20961beed976c48643a9d2d7e',
+      '1f6cbcfac40dde11608e4ab36cb7522e5291c4f1aea9577407cf11f01f83e5af',
   'libfftw3f-ios-x64-sim.dylib':
-      '6d60d9b198186420b54fb9959b75b6e5a373592fb8f88a3ec3657860fc8e7017',
+      'd346c828fa2fdef7670966acb001f07927eb570a8e3031ac92e6c6bf1d0f2a33',
   'libfftw3f-linux-arm64.so':
-      '6565d0362ec5d11a659e576cd56f8c4942dda913db943d8f3ea54e1f71d01b28',
+      '30dd1b2524dd448a0e1ed8c7afbd5b2dec6df78ad4df411ac59e56d888ba80f9',
   'libfftw3f-linux-x64.so':
-      '712c35c54fbaf9044cc2e80ed2405cf1ec7432544f8f391f75166bd89c490a41',
+      '99d5f15d1c03d05e872419f267eb58a7032db94b3431d7d15a7cae8256131e19',
   'libfftw3f-macos-arm64.dylib':
-      'c2788ea7d6a829413d8eff88a6e8c8b28d73279a7785419a81fa40a698258cde',
+      '84cecf6d9299570e9b306297781718d4d4889be65eff2c92a658f115f53de175',
   'libfftw3f-macos-x64.dylib':
-      'c00cb23942e7252b6661a183a69d4255de2d39b992ea46dbaa0d7fd394cbf5bf',
+      'd66b80d924eb36f3acedc130557bc6e5e8a0d67df5e493a508bbd70b823146ea',
 };
