@@ -1,3 +1,7 @@
+## 0.1.2-wip
+
+- Add status badges to the README.
+
 ## 0.1.1
 
 - Automate picking up new FFTW releases, building and releasing the binaries,

@@ -1,5 +1,12 @@
 # fftw3
 
+[![pub package](https://img.shields.io/pub/v/fftw3.svg)](https://pub.dev/packages/fftw3)
+[![pub points](https://img.shields.io/pub/points/fftw3)](https://pub.dev/packages/fftw3/score)
+[![CI](https://github.com/mosuem/fftw3/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mosuem/fftw3/actions/workflows/ci.yml)
+[![Binaries](https://github.com/mosuem/fftw3/actions/workflows/artifacts-build.yml/badge.svg?branch=main)](https://github.com/mosuem/fftw3/actions/workflows/artifacts-build.yml)
+[![Update FFTW](https://github.com/mosuem/fftw3/actions/workflows/upstream-update.yml/badge.svg)](https://github.com/mosuem/fftw3/actions/workflows/upstream-update.yml)
+[![Publish](https://github.com/mosuem/fftw3/actions/workflows/publish.yaml/badge.svg)](https://github.com/mosuem/fftw3/actions/workflows/publish.yaml)
+
 Dart bindings for [FFTW3](https://www.fftw.org/), both as raw FFI and as a
 higher-level FFT API. It covers double precision (`fftw3`) and single precision
 (`fftw3f`), and ships the native libraries through Dart native assets. Licensed
