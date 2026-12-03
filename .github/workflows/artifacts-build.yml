@@ -1,6 +1,6 @@
 # Builds the 22 prebuilt FFTW3 shared libraries (11 targets x double/single
 # precision) consumed by the package's default `fetch` build mode, smoke-tests
-# them, and publishes them as a GitHub release when a `v*` tag is pushed.
+# them, and publishes them as a GitHub release.
 #
 # Every library is built from the pinned, checksum-verified upstream FFTW
 # release tarball with the threads API combined into the main library
@@ -9,15 +9,42 @@
 # `fftw_make_planner_thread_safe` & co. from the same code asset as the rest of
 # the `fftw_*` / `fftwf_*` API.
 #
-# `workflow_dispatch` runs build and verify everything but never publish a
-# release; only tag pushes publish.
+# Modeled on boring_binaries.yaml of package:boring (dart-lang/tools):
+# - Pull requests that change the native build (for example the automated FFTW
+#   updates of upstream-update.yml) build and smoke-test every target, without
+#   releasing anything.
+# - When such a change lands on main (or on `workflow_dispatch` on main), the
+#   libraries are published as an immutable
+#   `binaries-<fftw version>-<date>-<commit>` pre-release, and the `pin` job
+#   opens a pull request that pins their SHA-256 hashes in
+#   lib/src/hook_helpers/hashes.dart.
+# - Pushing a `v*` tag publishes a release under that tag instead.
+#
+# tool/check_prebuilt_binaries.sh (run by ci.yml) fails a non-`-wip` package
+# version whose pinned libraries were built from another FFTW release, so merge
+# the pin pull request before releasing the package.
 name: Build and Release FFTW3 Prebuilt Artifacts
 
 on:
   push:
+    branches: [main]
+    paths:
+      - '.github/workflows/artifacts-build.yml'
+      - '.github/scripts/**'
     tags:
       - 'v*'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/artifacts-build.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
+
+# Releases are named after the commit, so builds of the same ref run one after
+# the other instead of racing for the release.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: write
@@ -49,7 +76,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
             container_arch: aarch64
-            # FFTW 3.3.10 supports NEON in both precisions on aarch64.
+            # FFTW 3.3.x supports NEON in both precisions on aarch64.
             simd_flags: --enable-neon
             double_out: libfftw3-linux-arm64.so
             float_out: libfftw3f-linux-arm64.so
@@ -498,13 +525,36 @@ jobs:
         with:
           sdk: stable
 
+      - name: Determine the release tag
+        id: tag
+        env:
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            tag="${GITHUB_REF_NAME}"
+            publish=true
+          elif [ "${GITHUB_EVENT_NAME}" != pull_request ] && [ "${GITHUB_REF}" = refs/heads/main ]; then
+            tag="binaries-${FFTW_VERSION}-$(date -u +%Y%m%d)-${COMMIT::12}"
+            publish=true
+          else
+            # Only used to validate the generated hashes.dart.
+            tag="binaries-${FFTW_VERSION}-ci"
+            publish=false
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "publish=${publish}" >> "$GITHUB_OUTPUT"
+          echo "Release tag: ${tag} (publish: ${publish})"
+
       - name: Regenerate hashes.dart from the built artifacts
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
           dart pub get
           mkdir -p /tmp/hash-input
           cp release-assets/*.so release-assets/*.dylib release-assets/*.dll /tmp/hash-input/
-          dart run tool/regenerate_hashes.dart --dir /tmp/hash-input --version "${GITHUB_REF_NAME}" --output /tmp/hashes.dart
+          dart run tool/regenerate_hashes.dart --dir /tmp/hash-input --version "${RELEASE_TAG}" --output /tmp/hashes.dart
           cat /tmp/hashes.dart
 
       - name: Upload release bundle
@@ -513,12 +563,15 @@ jobs:
           name: release-bundle
           path: release-assets/*
           if-no-files-found: error
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      publish: ${{ steps.tag.outputs.publish }}
 
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-24.04
     needs: [collect]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: needs.collect.outputs.publish == 'true'
     steps:
       - name: Download release bundle
         uses: actions/download-artifact@v8
@@ -530,22 +583,103 @@ jobs:
         working-directory: release-assets
         run: sha256sum -c SHA256SUMS.txt
 
-      - name: Create or update GitHub Release
+      # lib/src/hook_helpers/hashes.dart pins the assets by hash, so a
+      # release's assets are never replaced. Delete a failed release to
+      # rebuild a commit.
+      - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          RELEASE_TAG: ${{ needs.collect.outputs.tag }}
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
           Prebuilt FFTW ${FFTW_VERSION} shared libraries (double precision \`libfftw3*\` / \`fftw3*.dll\` and single precision \`libfftw3f*\` / \`fftw3f*.dll\`) for the \`fftw3\` Dart package's default \`fetch\` build mode.
 
-          Built by [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) from the upstream tarball https://www.fftw.org/fftw-${FFTW_VERSION}.tar.gz (SHA-256 \`${FFTW_SHA256}\`), with the threads API combined into each library. FFTW is licensed under the GNU GPL v2 or later.
+          Built from ${{ github.server_url }}/${{ github.repository }}/commit/${COMMIT} by [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) from the upstream tarball https://www.fftw.org/fftw-${FFTW_VERSION}.tar.gz (SHA-256 \`${FFTW_SHA256}\`), with the threads API combined into each library. FFTW is licensed under the GNU GPL v2 or later.
 
           See \`SHA256SUMS.txt\` for artifact checksums.
           EOF
-          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            gh release upload "${RELEASE_TAG}" release-assets/* --clobber
-          else
-            gh release create "${RELEASE_TAG}" release-assets/* --title "${RELEASE_TAG}" --notes-file notes.md
+          if ! gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            prerelease=()
+            if [ "${GITHUB_REF_TYPE}" != tag ]; then prerelease=(--prerelease); fi
+            gh release create "${RELEASE_TAG}" "${prerelease[@]}" --target "${COMMIT}" \
+              --title "${RELEASE_TAG}" --notes-file notes.md
           fi
+          if [ "$(gh release view "${RELEASE_TAG}" --json assets --jq '.assets | length')" -ne 0 ]; then
+            echo "::error::Release ${RELEASE_TAG} already has assets. Delete the release to upload new ones."
+            exit 1
+          fi
+          gh release upload "${RELEASE_TAG}" release-assets/*
+          echo "Created ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
+
+  # Pins the hashes of the new release in hashes.dart, like the `pin` job of
+  # package:boring's boring_binaries.yaml. Re-hashes the published assets
+  # (not the workflow artifacts), so the pin matches what `fetch` downloads.
+  # Pull requests opened with the default GITHUB_TOKEN don't trigger CI; set
+  # the PR_TOKEN secret (see upstream-update.yml) so that they do.
+  pin:
+    name: Open the pull request that pins the binaries
+    needs: [collect, release]
+    if: github.repository == 'mosuem/fftw3'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Pin the hashes
+        env:
+          TAG: ${{ needs.collect.outputs.tag }}
+        run: |
+          set -euo pipefail
+          dart pub get
+          dart run tool/regenerate_hashes.dart --version "${TAG}"
+          dart format lib/src/hook_helpers/hashes.dart
+
+      - name: Create pull request
+        id: create-pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.PR_TOKEN || github.token }}
+          base: main
+          add-paths: lib/src/hook_helpers/hashes.dart
+          commit-message: Pin the prebuilt binaries of ${{ needs.collect.outputs.tag }}
+          branch: pin-binaries-${{ needs.collect.outputs.tag }}
+          title: Pin the prebuilt binaries of ${{ needs.collect.outputs.tag }}
+          body: >-
+            Pins the SHA-256 hashes of the prebuilt libraries of
+            [`${{ needs.collect.outputs.tag }}`](${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.collect.outputs.tag }}),
+            built from ${{ github.sha }} by
+            [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            of `artifacts-build.yml`. The hashes were computed from the
+            published release assets.
+          labels: skip-changelog-check
+          delete-branch: true
+
+      # Each run supersedes earlier pin pull requests, so close them instead of
+      # leaving them for someone to clean up.
+      - name: Close superseded pull requests
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEW_PR: ${{ steps.create-pr.outputs.pull-request-number }}
+          BRANCH_PREFIX: pin-binaries-
+        run: |
+          gh pr list --state open --limit 100 --json number,headRefName |
+            jq -r --arg prefix "$BRANCH_PREFIX" --argjson new "$NEW_PR" \
+              '.[] | select(.headRefName | startswith($prefix))
+                   | select(.number != $new) | .number' |
+            while read -r pr; do
+              gh pr close "$pr" --delete-branch --comment "Superseded by #$NEW_PR."
+            done
