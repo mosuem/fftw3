@@ -1,4 +1,4 @@
-## 0.1.1-wip
+## 0.1.1
 
 - Automate picking up new FFTW releases, building and releasing the binaries,
   and pinning their hashes. PRs now check the package version with
