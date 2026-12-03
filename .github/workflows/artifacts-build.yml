@@ -703,13 +703,26 @@ jobs:
           dart run tool/regenerate_hashes.dart --version "${TAG}"
           dart format lib/src/hook_helpers/hashes.dart
 
+      # hashes.dart is published with the package, so the pin needs a changelog
+      # entry and a -wip version, like the upstream update.
+      - name: Update changelog
+        env:
+          TAG: ${{ needs.collect.outputs.tag }}
+        run: >-
+          dart run tool/update_changelog.dart
+          --replace-pattern '^Use the prebuilt libraries of '
+          --entry "Use the prebuilt libraries of \`${TAG}\`."
+
       - name: Create pull request
         id: create-pr
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.PR_TOKEN || github.token }}
           base: main
-          add-paths: lib/src/hook_helpers/hashes.dart
+          add-paths: |
+            lib/src/hook_helpers/hashes.dart
+            CHANGELOG.md
+            pubspec.yaml
           commit-message: Pin the prebuilt binaries of ${{ needs.collect.outputs.tag }}
           branch: pin-binaries-${{ needs.collect.outputs.tag }}
           title: Pin the prebuilt binaries of ${{ needs.collect.outputs.tag }}
@@ -720,7 +733,7 @@ jobs:
             [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
             of `artifacts-build.yml`. The hashes were computed from the
             published release assets.
-          labels: skip-changelog-check
+          labels: dependencies
           delete-branch: true
 
       # Merges the pull request once the required checks pass. Needs PR_TOKEN:
