@@ -3,17 +3,17 @@
 //
 // ignore_for_file: public_member_api_docs
 
-const String version = 'binaries-3.3.11-20261203-6d58c246e306';
+const String version = 'binaries-3.3.11-20261203-7e659c819a55';
 
 const Map<String, String> fileHashes = <String, String>{
   'fftw3-windows-arm64.dll':
-      '9a3259889ff678e0c768f7ea530d91c11da48ecd189db929c4c0ffd8b0abbf3c',
+      'f4999da0a380d082ccd88fd2cbf815a3df6e3804c5caf112ca4104098fd23b32',
   'fftw3-windows-x64.dll':
-      '37705594d4c179f2ec11c48bb6a02bc5266e91a3f1af06edcb9da748879904bf',
+      '77d44f05e386f5ddc5c1f28391d805a6e011661ecdf276f196a45e5d700b4cbc',
   'fftw3f-windows-arm64.dll':
-      'eded466350d1ad9e607c3c55af5134e8aed106c6ba2104a0a6ac269252cc1e93',
+      'f52bfcc6a1ddd623f2a971fa57c7fe48405c408eab1e5716ffeb122fc7315a14',
   'fftw3f-windows-x64.dll':
-      'e0b5ef16c19d3a0bc6a15675ac3eb533414861fdedc34ce5806e002bc9912ccb',
+      '637478bd2ae23d164dfc6c666d904bd9912d81b408b4ddc9867bc8db0a0257e6',
   'libfftw3-android-arm64.so':
       '65a7ee1e8146c039a09c9f58225e5d814f889c939df6cab52646e5bde6ee718e',
   'libfftw3-android-x64.so':
