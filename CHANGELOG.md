@@ -1,6 +1,7 @@
 ## 0.1.5-wip
 
 - Tree-shake the native libraries when linking is enabled (`dart build`, and Flutter profile and release builds): a link hook links the FFTW functions an app uses from new static prebuilt libraries, and leaves out the library of an unused precision. The bindings are annotated with `@RecordUse()` for this, and `fftwAddresses` / `fftwfAddresses` provide recorded addresses for `NativeFinalizer`s.
+- Use the prebuilt libraries of `binaries-3.3.11-20261204-32ef023e6d4e`.
 
 ## 0.1.4
 
