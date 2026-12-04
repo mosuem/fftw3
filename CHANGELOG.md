@@ -1,4 +1,4 @@
-## 0.1.4-wip
+## 0.1.4
 
 - Restructure the README, and move the development and release docs to CONTRIBUTING.md and RELEASING.md.
 
