@@ -86,6 +86,27 @@ hooks:
 `buildMode: local` bundles your own builds instead, from `localDoublePath` and
 `localFloatPath`, or from a `localPath` directory.
 
+## Tree-shaking
+
+When linking is enabled (`dart build`, and Flutter profile and release builds),
+the package links its own FFTW libraries with only the functions your app
+uses. The library of a precision your app does not use at all is left out.
+This is where most of the size goes, as FFTW's planner pulls in all of its
+algorithms either way. For an app which only uses `rfft1d` and `irfft1d`, the
+bundled libraries shrink from 6.5 MB to 3.0 MB on Linux x64.
+
+- Linking needs a C toolchain for the target (Clang or GCC, Xcode, MSVC, or
+  the Android NDK). Without one, for example when cross-compiling, the
+  prebuilt libraries are bundled as is, with a warning.
+- Without recorded uses, for example with `flutter config
+  --no-enable-record-use`, all functions are kept.
+- To pass the address of an FFTW function to a `NativeFinalizer`, use
+  `fftwAddresses.fftw_free` (or `fftwfAddresses.fftwf_free`) from
+  `package:fftw3/ffi.dart` rather than `Native.addressOf`, which is not
+  recorded, so the function might be missing from the library.
+- The `system` and `local` build modes bundle the libraries without
+  tree-shaking.
+
 ## License
 
 GPL-2.0-or-later, same as FFTW. This means that apps shipping this package

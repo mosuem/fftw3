@@ -136,6 +136,29 @@ void main() {
       );
       expect(ffi.NativeFinalizer(destroyFloatAddr), isA<ffi.NativeFinalizer>());
     });
+
+    test('the recorded address getters match Native.addressOf', () {
+      expect(
+        fftwAddresses.fftw_free.address,
+        ffi.Native.addressOf<ffi.NativeFinalizerFunction>(fftw_free).address,
+      );
+      expect(
+        fftwfAddresses.fftwf_free.address,
+        ffi.Native.addressOf<ffi.NativeFinalizerFunction>(fftwf_free).address,
+      );
+      expect(
+        fftwAddresses.fftw_destroy_plan.address,
+        ffi.Native.addressOf<ffi.NativeFunction<ffi.Void Function(fftw_plan)>>(
+          fftw_destroy_plan,
+        ).address,
+      );
+      expect(
+        fftwfAddresses.fftwf_destroy_plan.address,
+        ffi.Native.addressOf<ffi.NativeFunction<ffi.Void Function(fftwf_plan)>>(
+          fftwf_destroy_plan,
+        ).address,
+      );
+    });
   });
 
   group('Double precision (fftw_*) raw FFI transforms', () {

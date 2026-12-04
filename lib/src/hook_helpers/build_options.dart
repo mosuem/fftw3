@@ -13,7 +13,7 @@ const String defaultReleaseBaseUrl =
 
 /// Resolution mode configured under `hooks.user_defines.fftw3.buildMode`.
 enum Fftw3BuildMode {
-  /// Download target shared libraries from pinned GitHub Releases and verify
+  /// Download target libraries from pinned GitHub Releases and verify
   /// their SHA-256 digests.
   fetch,
 

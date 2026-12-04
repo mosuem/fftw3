@@ -11,7 +11,7 @@ const String _defaultOutputPath = 'lib/src/hook_helpers/hashes.dart';
 
 const String _usage =
     '''
-Regenerates lib/src/hook_helpers/hashes.dart with SHA-256 digests for all 22
+Regenerates lib/src/hook_helpers/hashes.dart with SHA-256 digests for all 44
 prebuilt FFTW3 release artifacts.
 
 Usage:
@@ -19,7 +19,7 @@ Usage:
 
 Options:
   --version <tag>     Release tag to embed (defaults to current version: ${current_hashes.version}).
-  --dir <path>        Compute hashes from a local directory containing all 22 artifacts.
+  --dir <path>        Compute hashes from a local directory containing all 44 artifacts.
   --base-url <url>    Download artifacts from <url>/<version>/<artifact>
                       (default: $defaultReleaseBaseUrl).
                       Mutually exclusive with --dir.

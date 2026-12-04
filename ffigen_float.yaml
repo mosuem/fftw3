@@ -1,3 +1,5 @@
+# Generate the bindings with `dart run tool/ffigen.dart`, which reads this file
+# and adds the @RecordUse() annotations that the link hook needs.
 name: Fftw3FloatBindings
 description: Raw single-precision FFTW3 bindings (`fftwf_*`).
 output: 'lib/src/bindings/fftw3_float_bindings.g.dart'

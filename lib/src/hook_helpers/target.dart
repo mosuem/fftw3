@@ -48,6 +48,15 @@ final class Fftw3Target {
   /// Canonical bundled filename for the single-precision FFTW3 library.
   final String floatCanonicalFileName;
 
+  /// Release asset filename for the static double-precision FFTW3 library,
+  /// which hook/link.dart links into a tree-shaken dynamic library (for
+  /// example `libfftw3-linux-x64.a` or `fftw3-windows-x64.lib`).
+  String get doubleStaticArtifactName => os.staticlibFileName('fftw3-$key');
+
+  /// Release asset filename for the static single-precision FFTW3 library
+  /// (for example `libfftw3f-linux-x64.a` or `fftw3f-windows-x64.lib`).
+  String get floatStaticArtifactName => os.staticlibFileName('fftw3f-$key');
+
   /// Resolves [code] to a supported [Fftw3Target], or returns `null` if the
   /// target combination is not in [supportedFftw3Targets].
   static Fftw3Target? tryFromCodeConfig(CodeConfig code) {
@@ -191,12 +200,29 @@ const List<Fftw3Target> supportedFftw3Targets = <Fftw3Target>[
   ),
 ];
 
-/// Sorted list of all 22 expected prebuilt FFTW3 release artifact filenames.
-final List<String> allReleaseArtifacts = List<String>.unmodifiable(
+/// Sorted list of the 22 prebuilt FFTW3 shared library release artifact
+/// filenames, which the build hook bundles when linking is disabled.
+final List<String> dynamicReleaseArtifacts = List<String>.unmodifiable(
   <String>[
     for (final target in supportedFftw3Targets) ...<String>[
       target.doubleArtifactName,
       target.floatArtifactName,
     ],
   ]..sort(),
+);
+
+/// Sorted list of the 22 prebuilt FFTW3 static library release artifact
+/// filenames, which the link hook links into tree-shaken dynamic libraries.
+final List<String> staticReleaseArtifacts = List<String>.unmodifiable(
+  <String>[
+    for (final target in supportedFftw3Targets) ...<String>[
+      target.doubleStaticArtifactName,
+      target.floatStaticArtifactName,
+    ],
+  ]..sort(),
+);
+
+/// Sorted list of all 44 expected prebuilt FFTW3 release artifact filenames.
+final List<String> allReleaseArtifacts = List<String>.unmodifiable(
+  <String>[...dynamicReleaseArtifacts, ...staticReleaseArtifacts]..sort(),
 );

@@ -7,28 +7,38 @@ library;
 
 import 'dart:ffi' as ffi;
 import 'package:fftw3/src/bindings/fftw_types.dart' as fftw_types;
+import 'package:meta/meta.dart' as meta;
+import '' as self;
 
+@meta.RecordUse()
 @ffi.Native<ffi.Int Function(ffi.Pointer<ffi.Double>)>()
 external int fftw_alignment_of(ffi.Pointer<ffi.Double> p);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<fftw_types.fftw_complex> Function(ffi.Size)>()
 external ffi.Pointer<fftw_types.fftw_complex> fftw_alloc_complex(int n);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<ffi.Double> Function(ffi.Size)>()
 external ffi.Pointer<ffi.Double> fftw_alloc_real(int n);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function()>()
 external void fftw_cleanup();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function()>()
 external void fftw_cleanup_threads();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(fftw_plan)>()
 external void fftw_destroy_plan(fftw_plan p);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(fftw_plan)>()
 external void fftw_execute(fftw_plan p);
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     fftw_plan,
@@ -42,6 +52,7 @@ external void fftw_execute_dft(
   ffi.Pointer<fftw_types.fftw_complex> out,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     fftw_plan,
@@ -55,6 +66,7 @@ external void fftw_execute_dft_c2r(
   ffi.Pointer<ffi.Double> out,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(
     fftw_plan,
@@ -68,6 +80,7 @@ external void fftw_execute_dft_r2c(
   ffi.Pointer<fftw_types.fftw_complex> out,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   ffi.Void Function(fftw_plan, ffi.Pointer<ffi.Double>, ffi.Pointer<ffi.Double>)
 >()
@@ -77,18 +90,23 @@ external void fftw_execute_r2r(
   ffi.Pointer<ffi.Double> out,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Void>)>()
 external void fftw_free(ffi.Pointer<ffi.Void> p);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Int Function()>()
 external int fftw_init_threads();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function()>()
 external void fftw_make_planner_thread_safe();
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<ffi.Void> Function(ffi.Size)>()
 external ffi.Pointer<ffi.Void> fftw_malloc(int n);
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -108,6 +126,7 @@ external fftw_plan fftw_plan_dft(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -125,6 +144,7 @@ external fftw_plan fftw_plan_dft_1d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -144,6 +164,7 @@ external fftw_plan fftw_plan_dft_2d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -165,6 +186,7 @@ external fftw_plan fftw_plan_dft_3d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -182,6 +204,7 @@ external fftw_plan fftw_plan_dft_c2r(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -197,6 +220,7 @@ external fftw_plan fftw_plan_dft_c2r_1d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -214,6 +238,7 @@ external fftw_plan fftw_plan_dft_c2r_2d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -233,6 +258,7 @@ external fftw_plan fftw_plan_dft_c2r_3d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -250,6 +276,7 @@ external fftw_plan fftw_plan_dft_r2c(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -265,6 +292,7 @@ external fftw_plan fftw_plan_dft_r2c_1d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -282,6 +310,7 @@ external fftw_plan fftw_plan_dft_r2c_2d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -301,6 +330,7 @@ external fftw_plan fftw_plan_dft_r2c_3d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -334,6 +364,7 @@ external fftw_plan fftw_plan_many_dft(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -365,6 +396,7 @@ external fftw_plan fftw_plan_many_dft_c2r(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -396,6 +428,7 @@ external fftw_plan fftw_plan_many_dft_r2c(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -429,6 +462,7 @@ external fftw_plan fftw_plan_many_r2r(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -448,6 +482,7 @@ external fftw_plan fftw_plan_r2r(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -465,6 +500,7 @@ external fftw_plan fftw_plan_r2r_1d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -486,6 +522,7 @@ external fftw_plan fftw_plan_r2r_2d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<
   fftw_plan Function(
     ffi.Int,
@@ -511,8 +548,27 @@ external fftw_plan fftw_plan_r2r_3d(
   int flags,
 );
 
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Int)>()
 external void fftw_plan_with_nthreads(int nthreads);
+
+/// The addresses of the functions releasing FFTW objects, for
+/// `NativeFinalizer`s.
+///
+/// Use these instead of `Native.addressOf`, which is not recorded as a
+/// use of the function, so the link hook would drop it.
+const fftwAddresses = FftwSymbolAddresses._(null);
+
+/// The extension type for [fftwAddresses] providing access to
+/// the symbol addresses.
+extension type const FftwSymbolAddresses._(Null _) {
+  @meta.RecordUse()
+  ffi.Pointer<ffi.NativeFunction<ffi.Void Function(fftw_plan)>>
+  get fftw_destroy_plan => ffi.Native.addressOf(self.fftw_destroy_plan);
+  @meta.RecordUse()
+  ffi.Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>
+  get fftw_free => ffi.Native.addressOf(self.fftw_free);
+}
 
 const int FFTW_BACKWARD = 1;
 

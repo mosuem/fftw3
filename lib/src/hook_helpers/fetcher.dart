@@ -49,7 +49,7 @@ class Fftw3FetchException implements Exception {
   }
 }
 
-/// Downloads and SHA-256-verifies prebuilt FFTW3 shared libraries with atomic
+/// Downloads and SHA-256-verifies prebuilt FFTW3 libraries with atomic
 /// caching and transient-error retry.
 class Fftw3Fetcher {
   /// Creates an [Fftw3Fetcher].
