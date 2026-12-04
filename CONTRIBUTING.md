@@ -29,7 +29,9 @@ hooks:
 `dart test` runs three layers of tests:
 
 - `test/hook_test.dart` covers the build hook modes, downloading and caching,
-  and the SHA-256 checks.
+  and the SHA-256 checks. `test/link_hook_test.dart` covers the routing to the
+  link hook, the symbol selection from recorded uses, and the link hook
+  itself, with small static libraries built by the C compiler of the host.
 - `test/raw_ffi_smoke_test.dart` and `test/fftw3_api_test.dart` are smoke tests
   for the binding ABI and the API.
 - `test/conformance/` is a differential suite (tags `tier1`..`tier4`). It
@@ -45,6 +47,13 @@ python3 -m pip install numpy scipy
 ORACLE_PYTHON="$(command -v python3)" dart test
 dart test -t tier1          # a single tier
 ```
+
+## Bindings
+
+The bindings in `lib/src/bindings/` are generated from `ffigen.yaml` and
+`ffigen_float.yaml` with `dart run tool/ffigen.dart`. Do not run `dart run
+ffigen` directly, as the tool also adds the `@RecordUse()` annotations and the
+recorded address getters which the link hook relies on.
 
 ## Benchmarks
 

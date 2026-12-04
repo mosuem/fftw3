@@ -18,4 +18,4 @@ export 'src/bindings/fftw3_double_bindings.g.dart'
         FFTW_WISDOM_ONLY;
 export 'src/convenience.dart';
 export 'src/fft_plan.dart';
-export 'src/planner_guard.dart';
+export 'src/planner_guard.dart' show ensurePlannerThreadSafe;

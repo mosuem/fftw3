@@ -70,7 +70,7 @@ final class AlignedBuffer implements ffi.Finalizable {
   }
 
   static final ffi.NativeFinalizer _finalizer = ffi.NativeFinalizer(
-    ffi.Native.addressOf<ffi.NativeFinalizerFunction>(dfftw.fftw_free),
+    dfftw.fftwAddresses.fftw_free.cast<ffi.NativeFinalizerFunction>(),
   );
 
   final ffi.Pointer<ffi.Double> _pointer;
@@ -213,7 +213,7 @@ final class AlignedBufferF32 implements ffi.Finalizable {
   }
 
   static final ffi.NativeFinalizer _finalizer = ffi.NativeFinalizer(
-    ffi.Native.addressOf<ffi.NativeFinalizerFunction>(sfftw.fftwf_free),
+    sfftw.fftwfAddresses.fftwf_free.cast<ffi.NativeFinalizerFunction>(),
   );
 
   final ffi.Pointer<ffi.Float> _pointer;

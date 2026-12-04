@@ -2,8 +2,7 @@ import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
 import 'package:fftw3/src/hook_helpers/build_options.dart';
-import 'package:fftw3/src/hook_helpers/fetcher.dart';
-import 'package:fftw3/src/hook_helpers/hashes.dart';
+import 'package:fftw3/src/hook_helpers/prebuilt.dart';
 import 'package:fftw3/src/hook_helpers/target.dart';
 import 'package:hooks/hooks.dart';
 import 'package:path/path.dart' as p;
@@ -89,67 +88,41 @@ Future<void> runBuild(
         output.dependencies.addAll(<Uri>{doubleFile.uri, floatFile.uri});
 
       case Fftw3BuildMode.fetch:
-        final target = Fftw3Target.fromCodeConfig(codeConfig);
-        final activeVersion = Fftw3BuildOptions.validateReleaseVersion(
-          versionOverride ?? version,
+        final prebuilt = Fftw3PrebuiltLibraries(
+          input: input,
+          options: options,
+          target: Fftw3Target.fromCodeConfig(codeConfig),
+          fileHashesOverride: fileHashesOverride,
+          versionOverride: versionOverride,
+          retryDelayOverride: retryDelayOverride,
+          maxAttemptsOverride: maxAttemptsOverride,
         );
-        final activeHashes = fileHashesOverride ?? fileHashes;
-
-        final doubleHash = activeHashes[target.doubleArtifactName];
-        if (doubleHash == null) {
-          throw StateError(
-            'Missing SHA-256 hash for release artifact '
-            '${target.doubleArtifactName} in hashes manifest.',
+        // When linking is enabled (`dart build`, and Flutter's profile and
+        // release builds), hook/link.dart links dynamic libraries with only
+        // the functions the application uses from the static libraries.
+        final static = input.config.linkingEnabled;
+        if (static && !prebuilt.hasStaticLibraries) {
+          stdout.writeln(
+            'fftw3: release ${prebuilt.releaseVersion} has no static '
+            'libraries, so the dynamic libraries are bundled without '
+            'tree-shaking.',
           );
         }
-        final floatHash = activeHashes[target.floatArtifactName];
-        if (floatHash == null) {
-          throw StateError(
-            'Missing SHA-256 hash for release artifact '
-            '${target.floatArtifactName} in hashes manifest.',
+        final useStatic = static && prebuilt.hasStaticLibraries;
+        final libraries = await prebuilt.fetchAll(static: useStatic);
+        for (final MapEntry(key: precision, value: file) in libraries.entries) {
+          output.assets.code.add(
+            CodeAsset(
+              package: input.packageName,
+              name: precision.assetName,
+              linkMode: useStatic ? StaticLinking() : DynamicLoadingBundled(),
+              file: file,
+            ),
+            routing: useStatic
+                ? ToLinkHook(input.packageName)
+                : const ToAppBundle(),
           );
         }
-
-        final cacheDir = Directory.fromUri(
-          input.outputDirectoryShared.resolve(
-            'fftw3-$activeVersion/${target.key}/',
-          ),
-        );
-        final fetcher = Fftw3Fetcher(
-          releaseBaseUrl: options.releaseBaseUrl,
-          releaseVersion: activeVersion,
-          initialRetryDelay:
-              retryDelayOverride ?? const Duration(milliseconds: 500),
-          maxAttempts: maxAttemptsOverride ?? 3,
-        );
-
-        final doubleFileUri = await fetcher.fetchVerified(
-          cacheDirectory: cacheDir,
-          canonicalFileName: target.doubleCanonicalFileName,
-          artifactName: target.doubleArtifactName,
-          expectedSha256: doubleHash,
-        );
-        final floatFileUri = await fetcher.fetchVerified(
-          cacheDirectory: cacheDir,
-          canonicalFileName: target.floatCanonicalFileName,
-          artifactName: target.floatArtifactName,
-          expectedSha256: floatHash,
-        );
-
-        output.assets.code.addAll(<CodeAsset>[
-          CodeAsset(
-            package: input.packageName,
-            name: doubleAssetName,
-            linkMode: DynamicLoadingBundled(),
-            file: doubleFileUri,
-          ),
-          CodeAsset(
-            package: input.packageName,
-            name: floatAssetName,
-            linkMode: DynamicLoadingBundled(),
-            file: floatFileUri,
-          ),
-        ]);
     }
 
     output.dependencies.add(input.packageRoot.resolve('pubspec.yaml'));

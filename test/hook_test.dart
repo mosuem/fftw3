@@ -44,9 +44,15 @@ String _extractConfigPath(List<String> args) {
 
 void main() {
   group('Target matrix & manifest integrity', () {
-    test('defines exact 11 targets and 22 sorted release artifacts', () {
+    test('defines exact 11 targets and 44 sorted release artifacts', () {
       expect(supportedFftw3Targets, hasLength(11));
-      expect(allReleaseArtifacts, hasLength(22));
+      expect(dynamicReleaseArtifacts, hasLength(22));
+      expect(staticReleaseArtifacts, hasLength(22));
+      expect(allReleaseArtifacts, hasLength(44));
+      expect(
+        allReleaseArtifacts.toSet(),
+        equals({...dynamicReleaseArtifacts, ...staticReleaseArtifacts}),
+      );
       expect(
         supportedFftw3Targets.map((t) => t.key).toList(),
         equals(<String>[
@@ -67,6 +73,30 @@ void main() {
       final sortedCopy = List<String>.of(allReleaseArtifacts)..sort();
       expect(allReleaseArtifacts, equals(sortedCopy));
 
+      // The static libraries are named like the shared ones, with the static
+      // library extension of the target.
+      for (final target in supportedFftw3Targets) {
+        final (staticExtension, dynamicExtension) = switch (target.os) {
+          OS.windows => ('.lib', '.dll'),
+          OS.macOS || OS.iOS => ('.a', '.dylib'),
+          _ => ('.a', '.so'),
+        };
+        expect(
+          target.doubleStaticArtifactName,
+          target.doubleArtifactName.replaceAll(
+            RegExp('${RegExp.escape(dynamicExtension)}\$'),
+            staticExtension,
+          ),
+        );
+        expect(
+          target.floatStaticArtifactName,
+          target.floatArtifactName.replaceAll(
+            RegExp('${RegExp.escape(dynamicExtension)}\$'),
+            staticExtension,
+          ),
+        );
+      }
+
       final fetcher = Fftw3Fetcher();
       for (final target in supportedFftw3Targets) {
         expect(
@@ -82,7 +112,7 @@ void main() {
       }
     });
 
-    test('hashes.dart matches version and all 22 release artifacts', () {
+    test('hashes.dart matches version and the release artifacts', () {
       // Either a manual `v*` release or one published by artifacts-build.yml
       // on main (`binaries-<fftw version>-<date>-<commit>`).
       expect(Fftw3BuildOptions.validateReleaseVersion(version), version);
@@ -94,8 +124,11 @@ void main() {
           ),
         ),
       );
-      expect(fileHashes.length, 22);
-      expect(fileHashes.keys.toList(), equals(allReleaseArtifacts));
+      // Releases from before the link hook only have the shared libraries.
+      expect(
+        fileHashes.keys.toList(),
+        anyOf(equals(allReleaseArtifacts), equals(dynamicReleaseArtifacts)),
+      );
 
       final hex64 = RegExp(r'^[0-9a-f]{64}$');
       for (final entry in fileHashes.entries) {
@@ -1498,8 +1531,10 @@ void main() {
         final incompleteDir = Directory(p.join(tempDir.path, 'incomplete'));
         await incompleteDir.create(recursive: true);
 
-        // Write 21 of 22 artifacts (omit the last one).
-        for (final artifact in allReleaseArtifacts.take(21)) {
+        // Write all artifacts but the last one.
+        for (final artifact in allReleaseArtifacts.take(
+          allReleaseArtifacts.length - 1,
+        )) {
           await File(
             p.join(incompleteDir.path, artifact),
           ).writeAsBytes(utf8.encode('partial-$artifact'));

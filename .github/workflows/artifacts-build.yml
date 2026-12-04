@@ -1,6 +1,10 @@
-# Builds the 22 prebuilt FFTW3 shared libraries (11 targets x double/single
-# precision) consumed by the package's default `fetch` build mode, smoke-tests
-# them, and publishes them as a GitHub release.
+# Builds the 44 prebuilt FFTW3 libraries (11 targets x double/single precision
+# x shared/static) consumed by the package's default `fetch` build mode,
+# smoke-tests them, and publishes them as a GitHub release. The build hook
+# bundles the shared libraries, unless linking is enabled (`dart build`, and
+# Flutter's profile and release builds): then hook/link.dart links the static
+# libraries, built position-independent, into shared libraries with only the
+# functions the application uses.
 #
 # Every library is built from the pinned, checksum-verified upstream FFTW
 # release tarball with the threads API combined into the main library
@@ -98,6 +102,8 @@ jobs:
             simd_flags: --enable-sse2 --enable-avx --enable-avx2
             double_out: libfftw3-linux-x64.so
             float_out: libfftw3f-linux-x64.so
+            double_static_out: libfftw3-linux-x64.a
+            float_static_out: libfftw3f-linux-x64.a
           - arch: arm64
             runner: ubuntu-24.04-arm
             container_arch: aarch64
@@ -105,6 +111,8 @@ jobs:
             simd_flags: --enable-neon
             double_out: libfftw3-linux-arm64.so
             float_out: libfftw3f-linux-arm64.so
+            double_static_out: libfftw3-linux-arm64.a
+            float_static_out: libfftw3f-linux-arm64.a
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -113,25 +121,32 @@ jobs:
         shell: bash
         run: .github/scripts/fetch_fftw_source.sh
 
-      - name: Build double and single precision FFTW3 shared libraries
+      - name: Build double and single precision FFTW3 shared and static libraries
         shell: bash
         run: |
           set -euxo pipefail
           mkdir -p artifacts
-          common="--enable-shared --disable-static --enable-threads --with-combined-threads --enable-portable-binary --disable-fortran ${{ matrix.simd_flags }}"
+          # --with-pic compiles the objects once, position-independent, for
+          # both libraries, so that hook/link.dart can link the static one into
+          # a shared library.
+          common="--enable-shared --enable-static --with-pic --enable-threads --with-combined-threads --enable-portable-binary --disable-fortran ${{ matrix.simd_flags }}"
           # Double precision.
           mkdir -p build-f64 && pushd build-f64
           ../fftw-src/configure ${common}
           make -j"$(nproc)"
           cp -L .libs/libfftw3.so "../artifacts/${{ matrix.double_out }}"
+          cp -L .libs/libfftw3.a "../artifacts/${{ matrix.double_static_out }}"
           popd
           # Single precision (--enable-float).
           mkdir -p build-f32 && pushd build-f32
           ../fftw-src/configure ${common} --enable-float
           make -j"$(nproc)"
           cp -L .libs/libfftw3f.so "../artifacts/${{ matrix.float_out }}"
+          cp -L .libs/libfftw3f.a "../artifacts/${{ matrix.float_static_out }}"
           popd
           strip --strip-unneeded artifacts/*.so
+          # Keep the symbols of the static libraries for linking.
+          strip --strip-debug artifacts/*.a
 
       - name: Check exported symbols and dependencies
         shell: bash
@@ -153,6 +168,18 @@ jobs:
           cc -O2 -DSMOKE_FLOAT -o smoke_f .github/smoke/fftw_smoke.c -ldl -lm
           ./smoke_d "$PWD/artifacts/${{ matrix.double_out }}"
           ./smoke_f "$PWD/artifacts/${{ matrix.float_out }}"
+
+      - name: Link and smoke-test the static libraries
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p static-check
+          .github/scripts/link_static.sh "artifacts/${{ matrix.double_static_out }}" double elf static-check/libfftw3.so
+          .github/scripts/link_static.sh "artifacts/${{ matrix.float_static_out }}" float elf static-check/libfftw3f.so
+          .github/scripts/check_exports.sh static-check/libfftw3.so double elf
+          .github/scripts/check_exports.sh static-check/libfftw3f.so float elf
+          ./smoke_d "$PWD/static-check/libfftw3.so"
+          ./smoke_f "$PWD/static-check/libfftw3f.so"
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v7
@@ -191,7 +218,7 @@ jobs:
       - name: Download and verify FFTW source
         run: .github/scripts/fetch_fftw_source.sh
 
-      - name: Build double and single precision FFTW3 dynamic libraries
+      - name: Build double and single precision FFTW3 dynamic and static libraries
         run: |
           set -euxo pipefail
           SDK="$(xcrun --sdk macosx --show-sdk-path)"
@@ -218,6 +245,21 @@ jobs:
           cc -O2 -DSMOKE_FLOAT -o smoke_f .github/smoke/fftw_smoke.c
           ./smoke_d "$PWD/artifacts/${{ matrix.double_out }}"
           ./smoke_f "$PWD/artifacts/${{ matrix.float_out }}"
+
+      - name: Link and smoke-test the static libraries
+        run: |
+          set -euxo pipefail
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          export CC="$(xcrun --sdk macosx -f clang) -target ${{ matrix.clang_target }} -isysroot ${SDK}"
+          mkdir -p static-check
+          d="${{ matrix.double_out }}"
+          f="${{ matrix.float_out }}"
+          .github/scripts/link_static.sh "artifacts/${d%.*}.a" double macho static-check/libfftw3.dylib
+          .github/scripts/link_static.sh "artifacts/${f%.*}.a" float macho static-check/libfftw3f.dylib
+          .github/scripts/check_exports.sh static-check/libfftw3.dylib double macho
+          .github/scripts/check_exports.sh static-check/libfftw3f.dylib float macho
+          ./smoke_d "$PWD/static-check/libfftw3.dylib"
+          ./smoke_f "$PWD/static-check/libfftw3f.dylib"
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v7
@@ -296,6 +338,20 @@ jobs:
               | grep -qE "platform ${{ matrix.build_platform }}$"
           done
 
+      - name: Link the static libraries
+        run: |
+          set -euxo pipefail
+          SDK="$(xcrun --sdk ${{ matrix.sdk }} --show-sdk-path)"
+          export CC="$(xcrun --sdk ${{ matrix.sdk }} -f clang) -target ${{ matrix.clang_target }} -isysroot ${SDK}"
+          mkdir -p static-check
+          d="${{ matrix.double_out }}"
+          f="${{ matrix.float_out }}"
+          .github/scripts/link_static.sh "artifacts/${d%.*}.a" double macho static-check/libfftw3.dylib
+          .github/scripts/link_static.sh "artifacts/${f%.*}.a" float macho static-check/libfftw3f.dylib
+          .github/scripts/check_exports.sh static-check/libfftw3.dylib double macho
+          .github/scripts/check_exports.sh static-check/libfftw3f.dylib float macho
+          codesign --force --sign - static-check/*.dylib
+
       - name: Smoke-test artifacts in the iOS simulator
         # Device builds cannot run on the runner; each simulator build runs on
         # a runner of its own architecture.
@@ -318,6 +374,8 @@ jobs:
           xcrun simctl bootstatus "${UDID}" -b
           xcrun simctl spawn "${UDID}" "$PWD/smoke_d" "$PWD/artifacts/${{ matrix.double_out }}"
           xcrun simctl spawn "${UDID}" "$PWD/smoke_f" "$PWD/artifacts/${{ matrix.float_out }}"
+          xcrun simctl spawn "${UDID}" "$PWD/smoke_d" "$PWD/static-check/libfftw3.dylib"
+          xcrun simctl spawn "${UDID}" "$PWD/smoke_f" "$PWD/static-check/libfftw3f.dylib"
           xcrun simctl shutdown "${UDID}" || true
 
       - name: Upload iOS artifacts
@@ -390,6 +448,21 @@ jobs:
             "${TC}/llvm-readelf" -lW "$f" | awk '$1 == "LOAD" { print; if ($NF != "0x4000") bad = 1 } END { exit bad }'
           done
 
+      - name: Link the static libraries
+        env:
+          NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euxo pipefail
+          TC="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC="${TC}/${{ matrix.host }}24-clang" NM="${TC}/llvm-nm" LINK_LIBS=-lm
+          mkdir -p static-check
+          d="${{ matrix.double_out }}"
+          f="${{ matrix.float_out }}"
+          .github/scripts/link_static.sh "artifacts/${d%.*}.a" double elf static-check/libfftw3.so
+          .github/scripts/link_static.sh "artifacts/${f%.*}.a" float elf static-check/libfftw3f.so
+          .github/scripts/check_exports.sh static-check/libfftw3.so double elf
+          .github/scripts/check_exports.sh static-check/libfftw3f.so float elf
+
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -413,6 +486,8 @@ jobs:
             cmake_simd: -DENABLE_SSE2=ON -DENABLE_AVX=ON -DENABLE_AVX2=ON
             double_out: fftw3-windows-x64.dll
             float_out: fftw3f-windows-x64.dll
+            double_static_out: fftw3-windows-x64.lib
+            float_static_out: fftw3f-windows-x64.lib
           - arch: arm64
             runner: windows-11-arm
             cmake_arch: ARM64
@@ -421,6 +496,8 @@ jobs:
             cmake_simd: ''
             double_out: fftw3-windows-arm64.dll
             float_out: fftw3f-windows-arm64.dll
+            double_static_out: fftw3-windows-arm64.lib
+            float_static_out: fftw3f-windows-arm64.lib
     defaults:
       run:
         shell: bash
@@ -443,28 +520,37 @@ jobs:
         # FFTW's runtime CPU detection keeps the library portable.
         run: python .github/scripts/patch_fftw_cmake.py fftw-src/CMakeLists.txt
 
-      - name: Build FFTW3 double and single precision DLLs via CMake
+      - name: Build FFTW3 double and single precision DLLs and static libraries via CMake
         run: |
           set -euxo pipefail
+          # The static libraries (BUILD_SHARED_LIBS=OFF) use the same static
+          # CRT, and MSVC code is position-independent, so hook/link.dart can
+          # link them into DLLs.
           for prec in f64 f32; do
             float=OFF
             if [ "${prec}" = f32 ]; then float=ON; fi
-            cmake -S fftw-src -B "build-${prec}" -A ${{ matrix.cmake_arch }} \
-              -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-              -DCMAKE_POLICY_DEFAULT_CMP0091=NEW \
-              -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded \
-              -DBUILD_SHARED_LIBS=ON \
-              -DBUILD_TESTS=OFF \
-              -DDISABLE_FORTRAN=ON \
-              -DENABLE_THREADS=ON \
-              -DWITH_COMBINED_THREADS=ON \
-              -DENABLE_FLOAT=${float} \
-              ${{ matrix.cmake_simd }}
-            cmake --build "build-${prec}" --config Release --parallel
+            for shared in ON OFF; do
+              dir="build-${prec}"
+              if [ "${shared}" = OFF ]; then dir="build-${prec}-static"; fi
+              cmake -S fftw-src -B "${dir}" -A ${{ matrix.cmake_arch }} \
+                -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+                -DCMAKE_POLICY_DEFAULT_CMP0091=NEW \
+                -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded \
+                -DBUILD_SHARED_LIBS=${shared} \
+                -DBUILD_TESTS=OFF \
+                -DDISABLE_FORTRAN=ON \
+                -DENABLE_THREADS=ON \
+                -DWITH_COMBINED_THREADS=ON \
+                -DENABLE_FLOAT=${float} \
+                ${{ matrix.cmake_simd }}
+              cmake --build "${dir}" --config Release --parallel
+            done
           done
           mkdir -p artifacts
           cp build-f64/Release/fftw3.dll "artifacts/${{ matrix.double_out }}"
           cp build-f32/Release/fftw3f.dll "artifacts/${{ matrix.float_out }}"
+          cp build-f64-static/Release/fftw3.lib "artifacts/${{ matrix.double_static_out }}"
+          cp build-f32-static/Release/fftw3f.lib "artifacts/${{ matrix.float_static_out }}"
 
       - name: Check exported symbols and dependencies
         run: |
@@ -490,6 +576,25 @@ jobs:
           ./smoke_d.exe "artifacts/${{ matrix.double_out }}"
           ./smoke_f.exe "artifacts/${{ matrix.float_out }}"
 
+      - name: Link and smoke-test the static libraries
+        run: |
+          set -euxo pipefail
+          mkdir -p static-check
+          .github/scripts/link_static.sh "artifacts/${{ matrix.double_static_out }}" double pe static-check/fftw3.dll
+          .github/scripts/link_static.sh "artifacts/${{ matrix.float_static_out }}" float pe static-check/fftw3f.dll
+          .github/scripts/check_exports.sh static-check/fftw3.dll double pe
+          .github/scripts/check_exports.sh static-check/fftw3f.dll float pe
+          for f in static-check/*.dll; do
+            deps="$(MSYS_NO_PATHCONV=1 dumpbin /dependents "$f" | tr -d '\r' | grep -iE '^\s+\S+\.dll$' || true)"
+            echo "$deps"
+            if echo "$deps" | grep -iqE 'vcruntime|msvcp|ucrtbase|api-ms-win-crt'; then
+              echo "unexpected CRT dependency in $f" >&2
+              exit 1
+            fi
+          done
+          ./smoke_d.exe static-check/fftw3.dll
+          ./smoke_f.exe static-check/fftw3f.dll
+
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -514,32 +619,54 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Verify all 22 artifacts and generate SHA256SUMS.txt
+      - name: Verify all 44 artifacts and generate SHA256SUMS.txt
         working-directory: release-assets
         run: |
           set -euo pipefail
           EXPECTED=(
             fftw3-windows-arm64.dll
+            fftw3-windows-arm64.lib
             fftw3-windows-x64.dll
+            fftw3-windows-x64.lib
             fftw3f-windows-arm64.dll
+            fftw3f-windows-arm64.lib
             fftw3f-windows-x64.dll
+            fftw3f-windows-x64.lib
+            libfftw3-android-arm64.a
             libfftw3-android-arm64.so
+            libfftw3-android-x64.a
             libfftw3-android-x64.so
+            libfftw3-ios-arm64-sim.a
             libfftw3-ios-arm64-sim.dylib
+            libfftw3-ios-arm64.a
             libfftw3-ios-arm64.dylib
+            libfftw3-ios-x64-sim.a
             libfftw3-ios-x64-sim.dylib
+            libfftw3-linux-arm64.a
             libfftw3-linux-arm64.so
+            libfftw3-linux-x64.a
             libfftw3-linux-x64.so
+            libfftw3-macos-arm64.a
             libfftw3-macos-arm64.dylib
+            libfftw3-macos-x64.a
             libfftw3-macos-x64.dylib
+            libfftw3f-android-arm64.a
             libfftw3f-android-arm64.so
+            libfftw3f-android-x64.a
             libfftw3f-android-x64.so
+            libfftw3f-ios-arm64-sim.a
             libfftw3f-ios-arm64-sim.dylib
+            libfftw3f-ios-arm64.a
             libfftw3f-ios-arm64.dylib
+            libfftw3f-ios-x64-sim.a
             libfftw3f-ios-x64-sim.dylib
+            libfftw3f-linux-arm64.a
             libfftw3f-linux-arm64.so
+            libfftw3f-linux-x64.a
             libfftw3f-linux-x64.so
+            libfftw3f-macos-arm64.a
             libfftw3f-macos-arm64.dylib
+            libfftw3f-macos-x64.a
             libfftw3f-macos-x64.dylib
           )
           for artifact in "${EXPECTED[@]}"; do
@@ -589,7 +716,7 @@ jobs:
           set -euo pipefail
           dart pub get
           mkdir -p /tmp/hash-input
-          cp release-assets/*.so release-assets/*.dylib release-assets/*.dll /tmp/hash-input/
+          cp release-assets/*.so release-assets/*.dylib release-assets/*.dll release-assets/*.a release-assets/*.lib /tmp/hash-input/
           dart run tool/regenerate_hashes.dart --dir /tmp/hash-input --version "${RELEASE_TAG}" --output /tmp/hashes.dart
           cat /tmp/hashes.dart
 
@@ -631,7 +758,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          Prebuilt FFTW ${FFTW_VERSION} shared libraries (double precision \`libfftw3*\` / \`fftw3*.dll\` and single precision \`libfftw3f*\` / \`fftw3f*.dll\`) for the \`fftw3\` Dart package's default \`fetch\` build mode.
+          Prebuilt FFTW ${FFTW_VERSION} shared and static libraries (double precision \`libfftw3*\` / \`fftw3*.dll\` / \`fftw3*.lib\` and single precision \`libfftw3f*\` / \`fftw3f*.dll\` / \`fftw3f*.lib\`) for the \`fftw3\` Dart package's default \`fetch\` build mode. The package's link hook links the static libraries into shared libraries with only the functions an application uses.
 
           Built from ${{ github.server_url }}/${{ github.repository }}/commit/${COMMIT} by [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) from the upstream tarball https://www.fftw.org/fftw-${FFTW_VERSION}.tar.gz (SHA-256 \`${FFTW_SHA256}\`), with the threads API combined into each library. FFTW is licensed under the GNU GPL v2 or later.
 

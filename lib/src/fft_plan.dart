@@ -385,7 +385,7 @@ final class FftPlan implements ffi.Finalizable {
     int flags = dfftw.FFTW_ESTIMATE,
   }) {
     _validateShape(shape);
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final elems = _shapeProduct(shape);
     final inBuf = AlignedBuffer.complex(elems);
     final outBuf = inPlace ? inBuf : AlignedBuffer.complex(elems);
@@ -490,7 +490,7 @@ final class FftPlan implements ffi.Finalizable {
     int flags = dfftw.FFTW_ESTIMATE,
   }) {
     _validateShape(shape);
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final cElems = _r2cComplexElementCount(shape);
     final paddedScalars = cElems * 2;
     final logicalRealScalars = _shapeProduct(shape);
@@ -623,7 +623,7 @@ final class FftPlan implements ffi.Finalizable {
       inPlace: inPlace,
       preserveInput: effectivePreserve,
     );
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final cElems = _r2cComplexElementCount(shape);
     final cScalars = cElems * 2;
     final logicalRealScalars = _shapeProduct(shape);
@@ -746,7 +746,7 @@ final class FftPlan implements ffi.Finalizable {
   }) {
     _validateShape(shape);
     _validateR2rKinds(shape, kinds);
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final elems = _shapeProduct(shape);
     final inBuf = AlignedBuffer(elems);
     final outBuf = inPlace ? inBuf : AlignedBuffer(elems);
@@ -849,7 +849,7 @@ final class FftPlan implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final effIdist = idist ?? (_shapeProduct(inembed ?? shape) * istride);
     final effOdist = odist ?? (_shapeProduct(onembed ?? shape) * ostride);
     final inBuf = AlignedBuffer(bounds.scratchInScalars);
@@ -939,7 +939,7 @@ final class FftPlan implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final rank = shape.length;
     final defaultInShape = inPlace
         ? <int>[...shape.sublist(0, rank - 1), 2 * (shape.last ~/ 2 + 1)]
@@ -1044,7 +1044,7 @@ final class FftPlan implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final rank = shape.length;
     final inLogical = <int>[...shape.sublist(0, rank - 1), shape.last ~/ 2 + 1];
     final defaultOutShape = inPlace
@@ -1142,7 +1142,7 @@ final class FftPlan implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureDoublePlannerThreadSafe();
     final rank = shape.length;
     final effIdist = idist ?? (_shapeProduct(inembed ?? shape) * istride);
     final effOdist = odist ?? (_shapeProduct(onembed ?? shape) * ostride);
@@ -1210,10 +1210,7 @@ final class FftPlan implements ffi.Finalizable {
   }
 
   static final ffi.NativeFinalizer _finalizer = ffi.NativeFinalizer(
-    ffi.Native.addressOf<
-          ffi.NativeFunction<ffi.Void Function(dfftw.fftw_plan)>
-        >(dfftw.fftw_destroy_plan)
-        .cast<ffi.NativeFinalizerFunction>(),
+    dfftw.fftwAddresses.fftw_destroy_plan.cast<ffi.NativeFinalizerFunction>(),
   );
 
   final dfftw.fftw_plan _plan;
@@ -1521,7 +1518,7 @@ final class FftPlanF32 implements ffi.Finalizable {
     int flags = dfftw.FFTW_ESTIMATE,
   }) {
     _validateShape(shape);
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final elems = _shapeProduct(shape);
     final inBuf = AlignedBufferF32.complex(elems);
     final outBuf = inPlace ? inBuf : AlignedBufferF32.complex(elems);
@@ -1628,7 +1625,7 @@ final class FftPlanF32 implements ffi.Finalizable {
     int flags = dfftw.FFTW_ESTIMATE,
   }) {
     _validateShape(shape);
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final cElems = _r2cComplexElementCount(shape);
     final paddedScalars = cElems * 2;
     final logicalRealScalars = _shapeProduct(shape);
@@ -1761,7 +1758,7 @@ final class FftPlanF32 implements ffi.Finalizable {
       inPlace: inPlace,
       preserveInput: effectivePreserve,
     );
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final cElems = _r2cComplexElementCount(shape);
     final cScalars = cElems * 2;
     final logicalRealScalars = _shapeProduct(shape);
@@ -1889,7 +1886,7 @@ final class FftPlanF32 implements ffi.Finalizable {
   }) {
     _validateShape(shape);
     _validateR2rKinds(shape, kinds);
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final elems = _shapeProduct(shape);
     final inBuf = AlignedBufferF32(elems);
     final outBuf = inPlace ? inBuf : AlignedBufferF32(elems);
@@ -1994,7 +1991,7 @@ final class FftPlanF32 implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final effIdist = idist ?? (_shapeProduct(inembed ?? shape) * istride);
     final effOdist = odist ?? (_shapeProduct(onembed ?? shape) * ostride);
     final inBuf = AlignedBufferF32(bounds.scratchInScalars);
@@ -2083,7 +2080,7 @@ final class FftPlanF32 implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final rank = shape.length;
     final defaultInShape = inPlace
         ? <int>[...shape.sublist(0, rank - 1), 2 * (shape.last ~/ 2 + 1)]
@@ -2187,7 +2184,7 @@ final class FftPlanF32 implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final rank = shape.length;
     final inLogical = <int>[...shape.sublist(0, rank - 1), shape.last ~/ 2 + 1];
     final defaultOutShape = inPlace
@@ -2285,7 +2282,7 @@ final class FftPlanF32 implements ffi.Finalizable {
       odist: odist,
       inPlace: inPlace,
     );
-    ensurePlannerThreadSafe();
+    ensureFloatPlannerThreadSafe();
     final rank = shape.length;
     final effIdist = idist ?? (_shapeProduct(inembed ?? shape) * istride);
     final effOdist = odist ?? (_shapeProduct(onembed ?? shape) * ostride);
@@ -2353,10 +2350,7 @@ final class FftPlanF32 implements ffi.Finalizable {
   }
 
   static final ffi.NativeFinalizer _finalizer = ffi.NativeFinalizer(
-    ffi.Native.addressOf<
-          ffi.NativeFunction<ffi.Void Function(sfftw.fftwf_plan)>
-        >(sfftw.fftwf_destroy_plan)
-        .cast<ffi.NativeFinalizerFunction>(),
+    sfftw.fftwfAddresses.fftwf_destroy_plan.cast<ffi.NativeFinalizerFunction>(),
   );
 
   final sfftw.fftwf_plan _plan;

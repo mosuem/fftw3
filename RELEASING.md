@@ -8,11 +8,21 @@ long as the checks pass.
 
 `artifacts-build.yml` builds FFTW from the pinned, checksum-verified upstream
 tarball for all 11 targets, in double and single precision with the threads
-API built in, so 22 libraries plus a `SHA256SUMS.txt`. On pull requests which
-touch the native build, it only builds and smoke-tests them. On `main`, it
-publishes them as an immutable `binaries-<fftw version>-<date>-<commit>`
-release and opens a pull request which pins their tag and hashes in
-`lib/src/hook_helpers/hashes.dart`.
+API built in. Each of these is built as a shared library (for example
+`libfftw3-linux-x64.so`) and as a position-independent static library (for
+example `libfftw3-linux-x64.a` or `fftw3-windows-x64.lib`), so 44 libraries
+plus a `SHA256SUMS.txt`. The build hook bundles the shared libraries, and
+`hook/link.dart` links the static ones into tree-shaken shared libraries when
+linking is enabled. The workflow links each static library into a shared
+library the same way and runs the smoke test on it where the runner can. On
+pull requests which touch the native build, it only builds and smoke-tests
+the libraries. On `main`, it publishes them as an immutable
+`binaries-<fftw version>-<date>-<commit>` release and opens a pull request
+which pins their tag and hashes in `lib/src/hook_helpers/hashes.dart`.
+
+Releases from before the link hook only have the shared libraries. While one
+of them is pinned, the build hook bundles the shared libraries even when
+linking is enabled, so nothing is tree-shaken.
 
 `ci.yml` fails for a release version whose pinned libraries were not built
 from the FFTW version that `artifacts-build.yml` pins.
