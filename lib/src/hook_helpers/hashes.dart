@@ -3,51 +3,95 @@
 //
 // ignore_for_file: public_member_api_docs
 
-const String version = 'binaries-3.3.11-20261203-d61bc62d799e';
+const String version = 'binaries-3.3.11-20261204-32ef023e6d4e';
 
 const Map<String, String> fileHashes = <String, String>{
   'fftw3-windows-arm64.dll':
-      '704acddfd7950283a64e8176c28dd2eaafe9a1010762a0f9ca291ca505d1b7a5',
+      'c246f6b50350f00419028a84693e936f8a5fac1df34af1ea7d68c7b6c64483af',
+  'fftw3-windows-arm64.lib':
+      '4d7f7cb40b83bd161b4f06c2bca3466b6a343759303972de1ec9b4bdccfe58d5',
   'fftw3-windows-x64.dll':
-      '5b96fd24f136e7b07014b78298720baea6e299fa31bca56da5a44912c3ddd268',
+      'ec37adb44657f9b64de0e47f404f90d61cdaa5e72e59fe843700595d62504c68',
+  'fftw3-windows-x64.lib':
+      'b13c87658b4fabee207491c0d5b1a45a36ad8f27825ae493cc349d58f263d7c6',
   'fftw3f-windows-arm64.dll':
-      'f72a84039d78dab11ca76452af9a1cdfd52d95b2c5f27e25c8c4d6488b460a7e',
+      '1977eea7b8c121a1bed9550510afd0c3cacf09733f339de480cfd9d64aaac2ac',
+  'fftw3f-windows-arm64.lib':
+      '84fdaeb51a95771ee0ee84efd5ec7131d8b4db57b7d63558eb3e406c919456e0',
   'fftw3f-windows-x64.dll':
-      'f88428ff981426a9b734cacb9e17686034fe3ac5bc397c9c216aaf84ee2a0709',
+      '7f0967d4d4b4b8ab143a10cd8ab665d385acbe1904c2d16c7f03d051e6ee8f51',
+  'fftw3f-windows-x64.lib':
+      '0f1257f6eaef1114f2a0f626022937d46c1940af066684a9ffd5abbdb763d1e9',
+  'libfftw3-android-arm64.a':
+      '412d7c13bddd324f27f61e0e7ca20617fbc6a8d3a95b9a3bbcb86db6e592a73c',
   'libfftw3-android-arm64.so':
-      '83936dee4cf17b86d411b806b529fe53df06df1679b2e00bfccc7d16a853d1f5',
+      '65a7ee1e8146c039a09c9f58225e5d814f889c939df6cab52646e5bde6ee718e',
+  'libfftw3-android-x64.a':
+      'b6a3acece8d819485f068d94c0893cb31b3db9a2e2d5b2b120dcbfd87748a53f',
   'libfftw3-android-x64.so':
-      '4eac44ce812ef48805d6f2b88faef1c2585253d651eff13fc66b4411b359f98f',
+      '4c9b2ea5e1bca5f98b961da18adf3c7b0c5e65fc4e9aba8cd2a7dc47d4460a8f',
+  'libfftw3-ios-arm64-sim.a':
+      'b8fa2fe4c4b2a62e246cd5d8b8f114eb34c1df6a760da7b8e71ee79cb24a8490',
   'libfftw3-ios-arm64-sim.dylib':
       '4e643685abfa7d4ac3143c91f660804cbec734650da0b87fe9070c585bc66f3f',
+  'libfftw3-ios-arm64.a':
+      '06895763909da119ee5384dc72c668ff5b98b2a5960de97d0c11a46f35524026',
   'libfftw3-ios-arm64.dylib':
       '7cc064bc445bb5f5dcf7b61b774196b87e428f3a22e4c4996db5f62d336c59bf',
+  'libfftw3-ios-x64-sim.a':
+      '46c5c0f0d87975a1ccf2bccbde876afbdbaa7a71ed8c2af81e3ce1e8b7d9edf4',
   'libfftw3-ios-x64-sim.dylib':
       'a4b81baae8d0881e8dcd671cac3f3e354449cbab09dcab6a691605bd3e9bac2c',
+  'libfftw3-linux-arm64.a':
+      '38089a340bcfd5c1c9463bcecd894fd484d5f5b43f2ecacb6553a904c4ee5b5e',
   'libfftw3-linux-arm64.so':
       'c61d53e9b61d8817a4ec6db133daab3a8898ce4762a41545a00711db3e1c9391',
+  'libfftw3-linux-x64.a':
+      'e1d21d9544cd9feb5b857d07f617dfc744fde122c0cf40edfacd9bc42af984c0',
   'libfftw3-linux-x64.so':
-      'a79a80eacd231da26ffd173bf0dda0c4d36def7221fd4cb1dd9a1c5d47c06304',
+      '7bc90937ae3dacd87c2f51eb01fc4028c8eae2cb9f8ba02f90f327b4b8cdd67d',
+  'libfftw3-macos-arm64.a':
+      'd2550996583187dde068dc8ff77cce8277c7280192af57e6bf4e03f04b315160',
   'libfftw3-macos-arm64.dylib':
       '2ba497497dcb5d11ebd46d6e32e0dfa248632e358f50783854dbf5081b8f3032',
+  'libfftw3-macos-x64.a':
+      '4b6cff0f75e8514df6d7aa3faaa2a4cb30903776080a25d6c59b20f00317aa9d',
   'libfftw3-macos-x64.dylib':
       'e3ca88bfd57dede2a5294460e3e1b3fa4113b8dfa080bab83ea78523ddd07c0f',
+  'libfftw3f-android-arm64.a':
+      'a4c8a31659445d2c6a1207b3c3d08603c13c215349ac01b7d0dd6e630b138682',
   'libfftw3f-android-arm64.so':
-      '1b43cc71a1964e7453424525a82c91a99c16b27e8d8c027e9b5d61a0f8879609',
+      '0171c98b444d6b8e3398f19bb356d2ac049369c51c1fd8bacf6e3b2e8b7cc5eb',
+  'libfftw3f-android-x64.a':
+      '5f2999e8472d854ada62282b32891af97b091988ef86e1f181562f41d6acefa4',
   'libfftw3f-android-x64.so':
-      'ec008897f73f2816f2258d7368f7cf29d91eb14ef45479c5361ec868e59ae550',
+      'e82993c8df9d3b548ee9281a940fdb5d952530ab2bac25eb8f5c24b360ee76b2',
+  'libfftw3f-ios-arm64-sim.a':
+      '21aa2d112b3692598d27915ad5a4d0031085b1d3e1274c95cb63266146b5a5b4',
   'libfftw3f-ios-arm64-sim.dylib':
       '4807cf2f8379a7270b0a874f08cc1662602f77b0b5228eded552d853c72dde79',
+  'libfftw3f-ios-arm64.a':
+      'c67c50bc78a7d4d4c029c07f431b32e5a2895aab83b41c37b7ab7d273163dd63',
   'libfftw3f-ios-arm64.dylib':
       '1f6cbcfac40dde11608e4ab36cb7522e5291c4f1aea9577407cf11f01f83e5af',
+  'libfftw3f-ios-x64-sim.a':
+      '524424c8292907848db59c8d8439fb7c35c3c520107f44f23d3753fcc59e806b',
   'libfftw3f-ios-x64-sim.dylib':
       'd346c828fa2fdef7670966acb001f07927eb570a8e3031ac92e6c6bf1d0f2a33',
+  'libfftw3f-linux-arm64.a':
+      'df33ba91a2cd8e4c124a97e6593e8fba065879dc54e8e91be6347a8da340b1af',
   'libfftw3f-linux-arm64.so':
       '30dd1b2524dd448a0e1ed8c7afbd5b2dec6df78ad4df411ac59e56d888ba80f9',
+  'libfftw3f-linux-x64.a':
+      'd5206d5578e679c69add3d67d3779afa70b763b62da9bca0cd0bbccb62a554bf',
   'libfftw3f-linux-x64.so':
-      'c5387234d1a02cd0cd31323e01b0e60095f26a55a4b0770d4d4a9cabf97ebd10',
+      '6b2360d1aef86ac9b06bb9b20f38d33e96b563f38b26687843d3be506ada6760',
+  'libfftw3f-macos-arm64.a':
+      '064621c0b1847c3f34a3caf7efaf4c370a92f530d7488b527c24d73df8933704',
   'libfftw3f-macos-arm64.dylib':
       '84cecf6d9299570e9b306297781718d4d4889be65eff2c92a658f115f53de175',
+  'libfftw3f-macos-x64.a':
+      'd2e15f6d8868d1cae10d1ec8e5f6a1d48ab4ed7964f3d2b3728e91dd09a3c59f',
   'libfftw3f-macos-x64.dylib':
       'd66b80d924eb36f3acedc130557bc6e5e8a0d67df5e493a508bbd70b823146ea',
 };
