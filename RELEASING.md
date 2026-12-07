@@ -29,7 +29,7 @@ from the FFTW version that `artifacts-build.yml` pins.
 
 ## Updates and releases
 
-1. Every Monday, `upstream-update.yml` checks if fftw.org lists a new stable
+1. Every day, `upstream-update.yml` checks if fftw.org lists a new stable
    FFTW release. If so, it opens a pull request which updates the pinned
    tarball (version, SHA-256, and md5) and the changelog.
 2. Once that is merged, `artifacts-build.yml` publishes the new libraries and
