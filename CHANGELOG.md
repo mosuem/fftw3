@@ -1,3 +1,8 @@
+## 0.1.6-wip
+
+- Remove the closing paragraph of the GPL's "How to Apply These Terms" appendix from LICENSE, so that pub.dev recognizes the license as GPL-2.0.
+- Add topics to the pubspec.
+
 ## 0.1.5
 
 - Tree-shake the native libraries when linking is enabled (`dart build`, and Flutter profile and release builds): a link hook links the FFTW functions an app uses from new static prebuilt libraries, and leaves out the library of an unused precision. The bindings are annotated with `@RecordUse()` for this, and `fftwAddresses` / `fftwfAddresses` provide recorded addresses for `NativeFinalizer`s.
