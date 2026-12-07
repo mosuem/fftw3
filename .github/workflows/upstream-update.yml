@@ -1,4 +1,4 @@
-# Weekly (and on manual runs), updates the upstream FFTW release that
+# Daily (and on manual runs), updates the upstream FFTW release that
 # artifacts-build.yml builds from to the latest stable one and opens a pull
 # request.
 #
@@ -21,7 +21,7 @@ permissions:
 
 on:
   schedule:
-    - cron: '0 6 * * 1' # Mondays at 06:00 UTC
+    - cron: '35 5 * * *' # Daily at 05:35 UTC, off the full hour
   workflow_dispatch:
     inputs:
       version:
