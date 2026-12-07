@@ -50,6 +50,8 @@ To release other changes, run `release.yml` by hand.
 - The `PR_TOKEN` repository secret holds a token with contents,
   pull-requests, and workflows write access. Pull requests created with the
   default `GITHUB_TOKEN` do not trigger CI and cannot be auto-merged, and the
-  update pull request edits a workflow file.
+  update pull request edits a workflow file. With actions write access too,
+  `rerun-cancelled.yml` re-runs jobs with it, which the release job of
+  `artifacts-build.yml` needs to create the release.
 - Automated publishing is enabled on the pub.dev admin page of `fftw3`, for
   this repository and the tag pattern `v{{version}}`.
