@@ -1,0 +1,12 @@
+# Configuration of dependency_validator, which the unused-dependencies check
+# of health.yaml runs.
+
+# benchmark/ holds separate runner packages with their own pubspec.yaml.
+exclude:
+  - "benchmark/**"
+
+# Only used by the link hook in hook/, which is not part of lib/, but hook
+# dependencies have to be regular dependencies.
+ignore:
+  - logging
+  - native_toolchain_c
