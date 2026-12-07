@@ -110,7 +110,9 @@ bundled libraries shrink from 6.5 MB to 3.0 MB on Linux x64.
 ## License
 
 GPL-2.0-or-later, same as FFTW. This means that apps shipping this package
-are covered by the GPL as well.
+are covered by the GPL as well. [LICENSE](LICENSE) has the text of the GPL
+version 2, and the copyright and license of the bundled FFTW headers are in
+[third_party/headers/LICENSE](third_party/headers/LICENSE).
 
 ## Contributing
 
