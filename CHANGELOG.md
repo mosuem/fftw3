@@ -1,4 +1,4 @@
-## 0.1.6-wip
+## 0.1.6
 
 - Remove the closing paragraph of the GPL's "How to Apply These Terms" appendix from LICENSE, so that pub.dev recognizes the license as GPL-2.0.
 - Add topics to the pubspec.
