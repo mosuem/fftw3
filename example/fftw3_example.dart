@@ -78,4 +78,21 @@ void main() {
   // Single precision mirrors the double precision API with an F32 suffix.
   final spectrum32 = rfft1dF32(Float32List.fromList([1, 0, -1, 0]));
   print('rfft f32         = $spectrum32'); // [0, 0, 2, 0, 0, 0]
+
+  // FFTW_MEASURE planning times several algorithms, and remembers the fastest
+  // one as wisdom. Export it, store it somewhere, and import it in the next
+  // run to plan the same transforms without measuring again.
+  FftPlan.r2c1d(4096, flags: FFTW_MEASURE).dispose();
+  final wisdom = FftPlan.exportWisdom();
+  FftPlan.forgetWisdom();
+  print('wisdom imported  = ${FftPlan.importWisdom(wisdom)}'); // true
+  FftPlan.r2c1d(4096, flags: FFTW_MEASURE | FFTW_WISDOM_ONLY).dispose();
+
+  // Large transforms can use several threads. This applies to the plans
+  // created afterwards.
+  FftPlan.plannerThreads = 4;
+  final large = FftPlan.c2c1d(1 << 18);
+  print('large plan       = ${large.shape}, 4 threads');
+  large.dispose();
+  FftPlan.plannerThreads = 1;
 }

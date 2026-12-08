@@ -261,8 +261,8 @@ void main() {
     });
 
     test('maps every bound function of both precisions', () {
-      expect(Fftw3Precision.f64.allSymbols, hasLength(36));
-      expect(Fftw3Precision.f32.allSymbols, hasLength(36));
+      expect(Fftw3Precision.f64.allSymbols, hasLength(49));
+      expect(Fftw3Precision.f32.allSymbols, hasLength(49));
       expect(
         Fftw3Precision.f64.allSymbols,
         everyElement(allOf(startsWith('fftw_'), isNot(startsWith('fftwf_')))),
