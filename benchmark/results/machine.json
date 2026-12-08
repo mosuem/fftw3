@@ -1,5 +1,5 @@
 {
- "date_utc": "2026-12-02 15:01 UTC",
+ "date_utc": "2026-12-08 11:13 UTC",
  "cpu": "Intel(R) Xeon(R) CPU @ 2.60GHz",
  "cpus": "48",
  "threads_per_core": "2",
@@ -17,13 +17,13 @@
  "os": "Debian GNU/Linux rodete",
  "kernel": "7.1.6-1rodete1-amd64",
  "dart": "Dart SDK version: 3.14.0-5.0.dev (dev) (Thu Jul 9 05:02:12 2026 -0700) on \"linux_x64\"",
- "fftw_packages": {
-  "libfftw3-double3": "3.3.11-1+build1",
-  "libfftw3-single3": "3.3.11-1+build1"
+ "fftw_prebuilt": {
+  "tag": "binaries-3.3.11-20261204-32ef023e6d4e",
+  "x64_simd_flags": "--enable-sse2 --enable-avx --enable-avx2"
  },
  "load_average_at_start": [
-  "16.15",
-  "12.52",
-  "10.13"
+  "2.21",
+  "2.35",
+  "2.99"
  ]
 }

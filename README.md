@@ -13,9 +13,9 @@ Prebuilt FFTW libraries for all platforms ship through Dart native assets, so
 
 ## Why fftw3?
 
-- It is fast. In [the benchmarks](benchmark/RESULTS.md), it was 1.3-3.2x
-  faster than `pocketfft`, 6-25x faster than `fftea`, and 1.1-2.2x faster than
-  SciPy for large sizes.
+- It is fast. In [the benchmarks](benchmark/RESULTS.md), it was 1.3-3.4x
+  faster than `pocketfft`, 5.6-28x faster than `fftea`, and 1.1-2.8x faster
+  than SciPy for large sizes.
 - Complex, real, and real-to-real (DCT and DST) transforms in 1, 2, 3, or N
   dimensions, plus batched strided transforms, in double and single precision.
 - One-shot helpers such as `fft1d` and `rfft1d`, and reusable plans with

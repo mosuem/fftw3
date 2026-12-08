@@ -7,11 +7,10 @@
 #   PYTHON=... benchmark/run.sh --quick   # smoke run, writes to $TMPDIR only
 #   ROUNDS=5 PYTHON=... benchmark/run.sh  # more rounds (default 3)
 #
-# Requirements: Dart SDK >= 3.10 on PATH, system FFTW 3 double + single
-# precision libraries with the threads API (e.g. Debian/Ubuntu
-# libfftw3-double3 + libfftw3-single3), network access on first build (to fetch
-# pub packages and pocketfft's prebuilt library), and Python 3 with numpy and
-# scipy (set PYTHON if it is not `python3`).
+# Requirements: Dart SDK >= 3.10 on PATH, network access on first build (to
+# fetch pub packages and the prebuilt FFTW and pocketfft libraries, as both use
+# their default `buildMode: fetch`), and Python 3 with numpy and scipy (set
+# PYTHON if it is not `python3`). No system FFTW is needed.
 #
 # Timed sections are serialized with `flock "$BENCH_LOCK"` (default
 # /tmp/dart_scientific_bench.lock) so that concurrent benchmark runs on the
