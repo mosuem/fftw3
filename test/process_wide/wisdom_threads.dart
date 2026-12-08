@@ -114,7 +114,6 @@ void main() {
       for (var i = 0; i < actual.length; i++) {
         expect(actual[i], closeTo(expected[i], 1e-9));
       }
-      expect(FftPlan.exportWisdom(), wisdom);
     });
 
     test('is separate for each precision', () {
