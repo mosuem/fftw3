@@ -1,4 +1,4 @@
-## 0.1.7-wip
+## 0.1.7
 
 - Add `plannerThreads` to `FftPlan` and `FftPlanF32`, to plan large transforms with several threads.
 - Add `exportWisdom`, `importWisdom`, and `forgetWisdom` to `FftPlan` and `FftPlanF32`, to keep the results of `FFTW_MEASURE` planning across runs.
