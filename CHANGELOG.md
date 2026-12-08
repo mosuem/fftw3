@@ -1,3 +1,9 @@
+## 0.1.7-wip
+
+- Add `plannerThreads` to `FftPlan` and `FftPlanF32`, to plan large transforms with several threads.
+- Add `exportWisdom`, `importWisdom`, and `forgetWisdom` to `FftPlan` and `FftPlanF32`, to keep the results of `FFTW_MEASURE` planning across runs.
+- Add the raw bindings of the wisdom functions, `fftw_planner_nthreads`, `fftw_set_timelimit`, `fftw_flops`, `fftw_cost`, and `fftw_estimate_cost`, and of their `fftwf_` versions.
+
 ## 0.1.6
 
 - Remove the closing paragraph of the GPL's "How to Apply These Terms" appendix from LICENSE, so that pub.dev recognizes the license as GPL-2.0.

@@ -335,6 +335,49 @@ final class FftPlan implements ffi.Finalizable {
   static int r2cInPlaceRealLength(List<int> shape) =>
       _r2cInPlaceRealLength(shape);
 
+  /// The number of threads which the double precision plans created afterwards
+  /// use, 1 by default.
+  ///
+  /// Multithreading only pays off for large transforms, of around 2^16 elements
+  /// and more, and makes small ones slower. It applies to the plans of all
+  /// isolates, as FFTW keeps it in process-wide state, separately for each
+  /// precision ([FftPlanF32.plannerThreads]). FFTW does not synchronize it with
+  /// planning, so set it before other isolates create plans, for example at
+  /// startup. Executing the plans is safe from any isolate.
+  ///
+  /// Use this rather than `fftw_plan_with_nthreads` from
+  /// `package:fftw3/ffi.dart`, which invalidates the existing plans when it is
+  /// called first.
+  static int get plannerThreads => doublePlannerThreads();
+
+  static set plannerThreads(int threads) => setDoublePlannerThreads(threads);
+
+  /// Exports the double precision wisdom accumulated by the planner, such as
+  /// the results of `FFTW_MEASURE` planning, as a string.
+  ///
+  /// Store it, and pass it to [importWisdom] in a later run, to skip the
+  /// measuring when planning the same transforms again. Wisdom is specific to
+  /// the machine and to the FFTW build, so import it only where it was
+  /// exported.
+  ///
+  /// FFTW keeps one wisdom per precision for the whole process, which it does
+  /// not synchronize with planning in other isolates. This applies to
+  /// [importWisdom] and [forgetWisdom] as well.
+  static String exportWisdom() => exportDoubleWisdom();
+
+  /// Adds the double precision wisdom from [exportWisdom] to the wisdom of the
+  /// planner.
+  ///
+  /// Returns `false` if [wisdom] could not be read, for example because it is
+  /// from the other precision.
+  static bool importWisdom(String wisdom) => importDoubleWisdom(wisdom);
+
+  /// Forgets the double precision wisdom accumulated by the planner and
+  /// imported with [importWisdom].
+  ///
+  /// Existing plans stay valid.
+  static void forgetWisdom() => forgetDoubleWisdom();
+
   /// Creates a 1D complex-to-complex plan of size [n].
   factory FftPlan.c2c1d(
     int n, {
@@ -1467,6 +1510,49 @@ final class FftPlanF32 implements ffi.Finalizable {
   /// R2C/C2R buffer of [shape].
   static int r2cInPlaceRealLength(List<int> shape) =>
       _r2cInPlaceRealLength(shape);
+
+  /// The number of threads which the single precision plans created afterwards
+  /// use, 1 by default.
+  ///
+  /// Multithreading only pays off for large transforms, of around 2^16 elements
+  /// and more, and makes small ones slower. It applies to the plans of all
+  /// isolates, as FFTW keeps it in process-wide state, separately for each
+  /// precision ([FftPlan.plannerThreads]). FFTW does not synchronize it with
+  /// planning, so set it before other isolates create plans, for example at
+  /// startup. Executing the plans is safe from any isolate.
+  ///
+  /// Use this rather than `fftw_plan_with_nthreads` from
+  /// `package:fftw3/ffi.dart`, which invalidates the existing plans when it is
+  /// called first.
+  static int get plannerThreads => floatPlannerThreads();
+
+  static set plannerThreads(int threads) => setFloatPlannerThreads(threads);
+
+  /// Exports the single precision wisdom accumulated by the planner, such as
+  /// the results of `FFTW_MEASURE` planning, as a string.
+  ///
+  /// Store it, and pass it to [importWisdom] in a later run, to skip the
+  /// measuring when planning the same transforms again. Wisdom is specific to
+  /// the machine and to the FFTW build, so import it only where it was
+  /// exported.
+  ///
+  /// FFTW keeps one wisdom per precision for the whole process, which it does
+  /// not synchronize with planning in other isolates. This applies to
+  /// [importWisdom] and [forgetWisdom] as well.
+  static String exportWisdom() => exportFloatWisdom();
+
+  /// Adds the single precision wisdom from [exportWisdom] to the wisdom of the
+  /// planner.
+  ///
+  /// Returns `false` if [wisdom] could not be read, for example because it is
+  /// from the other precision.
+  static bool importWisdom(String wisdom) => importFloatWisdom(wisdom);
+
+  /// Forgets the single precision wisdom accumulated by the planner and
+  /// imported with [importWisdom].
+  ///
+  /// Existing plans stay valid.
+  static void forgetWisdom() => forgetFloatWisdom();
 
   /// Creates a 1D complex-to-complex `f32` plan of size [n].
   factory FftPlanF32.c2c1d(

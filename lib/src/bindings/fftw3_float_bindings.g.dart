@@ -31,8 +31,16 @@ external void fftwf_cleanup();
 external void fftwf_cleanup_threads();
 
 @meta.RecordUse()
+@ffi.Native<ffi.Double Function(fftwf_plan)>()
+external double fftwf_cost(fftwf_plan p);
+
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(fftwf_plan)>()
 external void fftwf_destroy_plan(fftwf_plan p);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Double Function(fftwf_plan)>()
+external double fftwf_estimate_cost(fftwf_plan p);
 
 @meta.RecordUse()
 @ffi.Native<ffi.Void Function(fftwf_plan)>()
@@ -91,8 +99,80 @@ external void fftwf_execute_r2r(
 );
 
 @meta.RecordUse()
+@ffi.Native<
+  ffi.Void Function(
+    ffi.Pointer<
+      ffi.NativeFunction<ffi.Void Function(ffi.Char, ffi.Pointer<ffi.Void>)>
+    >,
+    ffi.Pointer<ffi.Void>,
+  )
+>()
+external void fftwf_export_wisdom(
+  ffi.Pointer<
+    ffi.NativeFunction<ffi.Void Function(ffi.Char, ffi.Pointer<ffi.Void>)>
+  >
+  write_char,
+  ffi.Pointer<ffi.Void> data,
+);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Int Function(ffi.Pointer<ffi.Char>)>()
+external int fftwf_export_wisdom_to_filename(ffi.Pointer<ffi.Char> filename);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Pointer<ffi.Char> Function()>()
+external ffi.Pointer<ffi.Char> fftwf_export_wisdom_to_string();
+
+@meta.RecordUse()
+@ffi.Native<
+  ffi.Void Function(
+    fftwf_plan,
+    ffi.Pointer<ffi.Double>,
+    ffi.Pointer<ffi.Double>,
+    ffi.Pointer<ffi.Double>,
+  )
+>()
+external void fftwf_flops(
+  fftwf_plan p,
+  ffi.Pointer<ffi.Double> add,
+  ffi.Pointer<ffi.Double> mul,
+  ffi.Pointer<ffi.Double> fmas,
+);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Void Function()>()
+external void fftwf_forget_wisdom();
+
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Void>)>()
 external void fftwf_free(ffi.Pointer<ffi.Void> p);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Int Function()>()
+external int fftwf_import_system_wisdom();
+
+@meta.RecordUse()
+@ffi.Native<
+  ffi.Int Function(
+    ffi.Pointer<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Void>)>>,
+    ffi.Pointer<ffi.Void>,
+  )
+>()
+external int fftwf_import_wisdom(
+  ffi.Pointer<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Void>)>>
+  read_char,
+  ffi.Pointer<ffi.Void> data,
+);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Int Function(ffi.Pointer<ffi.Char>)>()
+external int fftwf_import_wisdom_from_filename(ffi.Pointer<ffi.Char> filename);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Int Function(ffi.Pointer<ffi.Char>)>()
+external int fftwf_import_wisdom_from_string(
+  ffi.Pointer<ffi.Char> input_string,
+);
 
 @meta.RecordUse()
 @ffi.Native<ffi.Int Function()>()
@@ -551,6 +631,14 @@ external fftwf_plan fftwf_plan_r2r_3d(
 @meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Int)>()
 external void fftwf_plan_with_nthreads(int nthreads);
+
+@meta.RecordUse()
+@ffi.Native<ffi.Int Function()>()
+external int fftwf_planner_nthreads();
+
+@meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Double)>()
+external void fftwf_set_timelimit(double t);
 
 /// The addresses of the functions releasing FFTW objects, for
 /// `NativeFinalizer`s.

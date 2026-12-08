@@ -20,8 +20,12 @@ Prebuilt FFTW libraries for all platforms ship through Dart native assets, so
   dimensions, plus batched strided transforms, in double and single precision.
 - One-shot helpers such as `fft1d` and `rfft1d`, and reusable plans with
   SIMD-aligned buffers for transforming many signals of the same size.
-- Plans can be created from several isolates at once.
-- The full FFTW API is available as raw bindings in `package:fftw3/ffi.dart`.
+- Plans can be created from several isolates at once, and large transforms
+  can use several threads.
+- Wisdom export and import, to keep the results of `FFTW_MEASURE` planning
+  across runs.
+- Most of the FFTW API is available as raw bindings in
+  `package:fftw3/ffi.dart`, all but the guru and split-array interfaces.
 - A differential test suite checks the transforms against SciPy.
 
 ## Quick start
@@ -56,6 +60,20 @@ for (final frame in frames) {
 }
 plan.dispose();
 ```
+
+`FFTW_MEASURE` plans are faster to execute, but take longer to create, as
+FFTW times several algorithms. FFTW remembers the results as wisdom, which can
+be stored and imported in the next run:
+
+```dart
+final plan = FftPlan.r2c1d(1024, flags: FFTW_MEASURE);
+await File('fftw.wisdom').writeAsString(FftPlan.exportWisdom());
+// In the next run:
+FftPlan.importWisdom(await File('fftw.wisdom').readAsString());
+```
+
+For large transforms, of around 2^16 elements and more, plans can use several
+threads with `FftPlan.plannerThreads = 4;` before creating them.
 
 [`example/fftw3_example.dart`](example/fftw3_example.dart) has a longer tour,
 and the [API reference](https://pub.dev/documentation/fftw3/latest/) covers
