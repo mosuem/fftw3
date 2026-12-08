@@ -4,6 +4,7 @@
 - Add `exportWisdom`, `importWisdom`, and `forgetWisdom` to `FftPlan` and `FftPlanF32`, to keep the results of `FFTW_MEASURE` planning across runs.
 - Add the raw bindings of the wisdom functions, `fftw_planner_nthreads`, `fftw_set_timelimit`, `fftw_flops`, `fftw_cost`, and `fftw_estimate_cost`, and of their `fftwf_` versions.
 - Run the benchmarks against the prebuilt libraries, which the package uses by default, rather than the system FFTW.
+- Use the prebuilt libraries of `binaries-3.3.11-20261208-af22e261a0a3`.
 
 ## 0.1.6
 

@@ -3,33 +3,33 @@
 //
 // ignore_for_file: public_member_api_docs
 
-const String version = 'binaries-3.3.11-20261204-32ef023e6d4e';
+const String version = 'binaries-3.3.11-20261208-af22e261a0a3';
 
 const Map<String, String> fileHashes = <String, String>{
   'fftw3-windows-arm64.dll':
-      'c246f6b50350f00419028a84693e936f8a5fac1df34af1ea7d68c7b6c64483af',
+      '108a40e28c287acfde3bb63928749b0855810f9bd4b982794c2717a17457652b',
   'fftw3-windows-arm64.lib':
-      '4d7f7cb40b83bd161b4f06c2bca3466b6a343759303972de1ec9b4bdccfe58d5',
+      'fcde107e6ff1d66392361a34763ea79f0129acfff8e592beb707f24b79e377d7',
   'fftw3-windows-x64.dll':
-      'ec37adb44657f9b64de0e47f404f90d61cdaa5e72e59fe843700595d62504c68',
+      'ba6ac1366a52baa0f7881db7ebe746dd133d2c5b4b8f2e716493627225e9bfc9',
   'fftw3-windows-x64.lib':
-      'b13c87658b4fabee207491c0d5b1a45a36ad8f27825ae493cc349d58f263d7c6',
+      '6232e5ed4f1f5559f006a83c7286208287ab8d0e7db29d5900f12f61dc3c56f5',
   'fftw3f-windows-arm64.dll':
-      '1977eea7b8c121a1bed9550510afd0c3cacf09733f339de480cfd9d64aaac2ac',
+      '7f1f2d8024e311f4e3df60542cb4539dd4cf9a8099c88307e495a9aece5d6a66',
   'fftw3f-windows-arm64.lib':
-      '84fdaeb51a95771ee0ee84efd5ec7131d8b4db57b7d63558eb3e406c919456e0',
+      'af26d08aa4e485ac56131e5aa54f1fab8e82e3782d29a827fdd332acc5ad93a8',
   'fftw3f-windows-x64.dll':
-      '7f0967d4d4b4b8ab143a10cd8ab665d385acbe1904c2d16c7f03d051e6ee8f51',
+      '2f82a845d037021870729fdafb36bbdc6e901be6337abafb0de588899867bf30',
   'fftw3f-windows-x64.lib':
-      '0f1257f6eaef1114f2a0f626022937d46c1940af066684a9ffd5abbdb763d1e9',
+      '4784442df87b738eec0db6c3fd9237d236429c12630748980337b5f1e29059e1',
   'libfftw3-android-arm64.a':
       '412d7c13bddd324f27f61e0e7ca20617fbc6a8d3a95b9a3bbcb86db6e592a73c',
   'libfftw3-android-arm64.so':
       '65a7ee1e8146c039a09c9f58225e5d814f889c939df6cab52646e5bde6ee718e',
   'libfftw3-android-x64.a':
-      'b6a3acece8d819485f068d94c0893cb31b3db9a2e2d5b2b120dcbfd87748a53f',
+      '6659a794aa8078e451ce7722b342df2180f0721bb892ecd297122bb4e47aeff8',
   'libfftw3-android-x64.so':
-      '4c9b2ea5e1bca5f98b961da18adf3c7b0c5e65fc4e9aba8cd2a7dc47d4460a8f',
+      '4eac44ce812ef48805d6f2b88faef1c2585253d651eff13fc66b4411b359f98f',
   'libfftw3-ios-arm64-sim.a':
       'b8fa2fe4c4b2a62e246cd5d8b8f114eb34c1df6a760da7b8e71ee79cb24a8490',
   'libfftw3-ios-arm64-sim.dylib':
@@ -43,13 +43,13 @@ const Map<String, String> fileHashes = <String, String>{
   'libfftw3-ios-x64-sim.dylib':
       'a4b81baae8d0881e8dcd671cac3f3e354449cbab09dcab6a691605bd3e9bac2c',
   'libfftw3-linux-arm64.a':
-      '38089a340bcfd5c1c9463bcecd894fd484d5f5b43f2ecacb6553a904c4ee5b5e',
+      '833483aae844f51e30b78c2b437eb44c75b2ca9019faf4eae2c5463113589ca8',
   'libfftw3-linux-arm64.so':
       'c61d53e9b61d8817a4ec6db133daab3a8898ce4762a41545a00711db3e1c9391',
   'libfftw3-linux-x64.a':
-      'e1d21d9544cd9feb5b857d07f617dfc744fde122c0cf40edfacd9bc42af984c0',
+      '5c15afeadd7151f5309563349f0ebc264aedf92a27ed514448fed2ddc239c3d3',
   'libfftw3-linux-x64.so':
-      '7bc90937ae3dacd87c2f51eb01fc4028c8eae2cb9f8ba02f90f327b4b8cdd67d',
+      '37b8ecad3b913f1917a99ccae804eda698b9e0e1c4179bcc34312de7d4b046d8',
   'libfftw3-macos-arm64.a':
       'd2550996583187dde068dc8ff77cce8277c7280192af57e6bf4e03f04b315160',
   'libfftw3-macos-arm64.dylib':
@@ -63,9 +63,9 @@ const Map<String, String> fileHashes = <String, String>{
   'libfftw3f-android-arm64.so':
       '0171c98b444d6b8e3398f19bb356d2ac049369c51c1fd8bacf6e3b2e8b7cc5eb',
   'libfftw3f-android-x64.a':
-      '5f2999e8472d854ada62282b32891af97b091988ef86e1f181562f41d6acefa4',
+      '3d14cdb45d1eea22cf8fd2408b6ea860371a62f010b676d7be12317b082a4a8f',
   'libfftw3f-android-x64.so':
-      'e82993c8df9d3b548ee9281a940fdb5d952530ab2bac25eb8f5c24b360ee76b2',
+      'ec008897f73f2816f2258d7368f7cf29d91eb14ef45479c5361ec868e59ae550',
   'libfftw3f-ios-arm64-sim.a':
       '21aa2d112b3692598d27915ad5a4d0031085b1d3e1274c95cb63266146b5a5b4',
   'libfftw3f-ios-arm64-sim.dylib':
@@ -79,13 +79,13 @@ const Map<String, String> fileHashes = <String, String>{
   'libfftw3f-ios-x64-sim.dylib':
       'd346c828fa2fdef7670966acb001f07927eb570a8e3031ac92e6c6bf1d0f2a33',
   'libfftw3f-linux-arm64.a':
-      'df33ba91a2cd8e4c124a97e6593e8fba065879dc54e8e91be6347a8da340b1af',
+      '8fea0fec07c016fca491423dcb8fd73e88404c60f47c7b384042be15e42842b2',
   'libfftw3f-linux-arm64.so':
       '30dd1b2524dd448a0e1ed8c7afbd5b2dec6df78ad4df411ac59e56d888ba80f9',
   'libfftw3f-linux-x64.a':
-      'd5206d5578e679c69add3d67d3779afa70b763b62da9bca0cd0bbccb62a554bf',
+      '7afd5eefdcb557c9c4fbe9761b23f537877deb2e610264c06af5b3b34909b482',
   'libfftw3f-linux-x64.so':
-      '6b2360d1aef86ac9b06bb9b20f38d33e96b563f38b26687843d3be506ada6760',
+      '684ef826462ad19198418be04bb22458119fc43d8ebe67a5a62ea967b5fb0d2d',
   'libfftw3f-macos-arm64.a':
       '064621c0b1847c3f34a3caf7efaf4c370a92f530d7488b527c24d73df8933704',
   'libfftw3f-macos-arm64.dylib':
