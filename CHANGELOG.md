@@ -1,3 +1,7 @@
+## 0.1.8-wip
+
+- Use the prebuilt libraries of `binaries-3.3.11-20261208-cfdb5a759b65`.
+
 ## 0.1.7
 
 - Add `plannerThreads` to `FftPlan` and `FftPlanF32`, to plan large transforms with several threads.
