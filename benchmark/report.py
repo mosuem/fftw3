@@ -14,6 +14,7 @@ import json
 import math
 import os
 import platform
+import re
 import statistics
 import subprocess
 import sys
@@ -25,6 +26,31 @@ def _run(cmd):
                               timeout=60).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
+
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def prebuilt_info():
+    """Tag and x64 SIMD flags of the prebuilt FFTW libraries (`buildMode: fetch`)."""
+    info = {}
+    try:
+        with open(os.path.join(REPO, "lib", "src", "hook_helpers", "hashes.dart")) as f:
+            m = re.search(r"const String version = '([^']+)';", f.read())
+        if m:
+            info["tag"] = m.group(1)
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(REPO, ".github", "workflows", "artifacts-build.yml")) as f:
+            text = f.read()
+        # The Linux x64 matrix entry of the shared library build.
+        m = re.search(r"- arch: x64\n(?:\s+\w+: .*\n)*?\s+simd_flags: (.*)\n", text)
+        if m:
+            info["x64_simd_flags"] = m.group(1).strip()
+    except OSError:
+        pass
+    return info
 
 
 def collect_machine(out):
@@ -42,11 +68,7 @@ def collect_machine(out):
             for line in f:
                 if line.startswith("PRETTY_NAME="):
                     os_name = line.split("=", 1)[1].strip().strip('"')
-    pkgs = {}
-    for p in ("libfftw3-double3", "libfftw3-single3"):
-        v = _run(["dpkg-query", "-W", "-f=${Version}", p])
-        if v:
-            pkgs[p] = v
+    prebuilt = prebuilt_info()
     info = {
         "date_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "cpu": fields.get("Model name", platform.processor()),
@@ -60,7 +82,7 @@ def collect_machine(out):
         "os": os_name,
         "kernel": platform.release(),
         "dart": _run(["dart", "--version"]),
-        "fftw_packages": pkgs,
+        "fftw_prebuilt": prebuilt,
         "load_average_at_start": open("/proc/loadavg").read().split()[:3]
         if os.path.exists("/proc/loadavg") else [],
     }
@@ -241,9 +263,9 @@ def render(args):
     w("| OS / kernel | %s / %s |" % (machine["os"], machine["kernel"]))
     w("| Load average at start | %s |" % " ".join(machine["load_average_at_start"]))
     w("| Dart | %s |" % dart["dart_version"])
-    w("| FFTW (system, `buildMode: system`) | `%s` / `%s`; packages %s |" % (
-        dart.get("fftw_version"), dart.get("fftwf_version"),
-        ", ".join("`%s %s`" % kv for kv in machine["fftw_packages"].items())))
+    pre = machine.get("fftw_prebuilt", {})
+    w("| FFTW (prebuilt, default `buildMode: fetch`) | `%s`, x64 configured with `%s`, tree-shaken by `dart build cli` |" % (
+        pre.get("tag", "unknown"), pre.get("x64_simd_flags", "unknown")))
     w("| pocketfft (pub.dev) | 0.2.0, default `buildMode: fetch` (prebuilt linux-x64 library from the package's GitHub release) |")
     w("| fftea / fft (pub.dev) | 1.5.0+1 / 0.5.1 (pure Dart) |")
     w("| Python / NumPy / SciPy | %s / %s / %s |" % (py["python_version"], py["numpy_version"], py["scipy_version"]))

@@ -5,14 +5,13 @@
 //   fft_bench --workloads ../workloads.json --out results/dart.json [--quick]
 //             [--filter c2c1d/1024] [--no-planning]
 import 'dart:convert';
-import 'dart:ffi' as ffi;
 import 'dart:io';
 
-import 'package:ffi/ffi.dart';
 import 'package:fftw3_benchmark/src/cases.dart';
 import 'package:fftw3_benchmark/src/harness.dart';
 import 'package:fftw3_benchmark/src/workloads.dart';
-import 'package:fftw3/fftw3.dart' show FFTW_ESTIMATE, FFTW_MEASURE;
+import 'package:fftw3/fftw3.dart'
+    show FFTW_ESTIMATE, FFTW_MEASURE, FftPlan, FftPlanF32;
 
 const _tolerance = {'f64': 1e-9, 'f32': 5e-5};
 
@@ -52,7 +51,6 @@ void main(List<String> args) {
     spec,
   ).where((w) => filter == null || w.id.contains(filter)).toList();
 
-  final native = _NativeInfo.load();
   final results = <Map<String, Object?>>[];
   final planningResults = <Map<String, Object?>>[];
   final signatures = <String, Object?>{};
@@ -76,10 +74,10 @@ void main(List<String> args) {
         'precision': c.precision,
         'nominal_flops': w.nominalFlops,
         if (c.note != null) 'note': c.note,
-        'fresh_wisdom': c.freshWisdom && native.canForgetWisdom,
+        'fresh_wisdom': c.freshWisdom,
       };
       try {
-        if (c.freshWisdom) native.forgetWisdom();
+        if (c.freshWisdom) _forgetWisdom();
         c.setUp();
         c.run();
         final err = relativeError(c.output(), reference);
@@ -118,13 +116,13 @@ void main(List<String> args) {
           () => planOnce(w, flags, f32: f32),
           reps: quick ? 1 : (measureFlag ? 5 : 9),
           budgetSeconds: quick ? 0.1 : (measureFlag ? 8 : 2),
-          before: native.forgetWisdom,
+          before: _forgetWisdom,
         );
         planningResults.add({
           'workload': w.id,
           'precision': f32 ? 'f32' : 'f64',
           'flags': measureFlag ? 'MEASURE' : 'ESTIMATE',
-          'wisdom_reset': native.canForgetWisdom,
+          'wisdom_reset': true,
           ...stats.toJson(),
         });
         stderr.writeln(
@@ -139,8 +137,6 @@ void main(List<String> args) {
     'generated_by': 'benchmark/dart/bin/fft_bench.dart',
     'mode': quick ? 'quick' : 'full',
     'dart_version': Platform.version,
-    'fftw_version': native.version,
-    'fftwf_version': native.versionF,
     'timing': {
       'warmup_ms': timing.warmupMs,
       'min_sample_ms': timing.minSampleMs,
@@ -159,55 +155,9 @@ void main(List<String> args) {
   if (failures > 0) exitCode = 1;
 }
 
-/// Version strings and wisdom control looked up from the same system FFTW
-/// libraries that `package:fftw3` loads in `buildMode: system`.
-class _NativeInfo {
-  _NativeInfo(this._d, this._f);
-
-  static _NativeInfo load() {
-    ffi.DynamicLibrary? open(String name) {
-      try {
-        return ffi.DynamicLibrary.open(name);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    return _NativeInfo(
-      open('libfftw3_threads.so.3'),
-      open('libfftw3f_threads.so.3'),
-    );
-  }
-
-  final ffi.DynamicLibrary? _d;
-  final ffi.DynamicLibrary? _f;
-
-  String? _string(ffi.DynamicLibrary? lib, String symbol) {
-    try {
-      return lib?.lookup<Utf8>(symbol).toDartString();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  String? get version => _string(_d, 'fftw_version');
-  String? get versionF => _string(_f, 'fftwf_version');
-
-  late final void Function()? _forgetD = _fn(_d, 'fftw_forget_wisdom');
-  late final void Function()? _forgetF = _fn(_f, 'fftwf_forget_wisdom');
-
-  void Function()? _fn(ffi.DynamicLibrary? lib, String symbol) {
-    try {
-      return lib?.lookupFunction<ffi.Void Function(), void Function()>(symbol);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  bool get canForgetWisdom => _forgetD != null && _forgetF != null;
-
-  void forgetWisdom() {
-    _forgetD?.call();
-    _forgetF?.call();
-  }
+/// Forgets the accumulated wisdom of both precisions, so that ESTIMATE plans
+/// and planning times do not depend on the cases that ran before.
+void _forgetWisdom() {
+  FftPlan.forgetWisdom();
+  FftPlanF32.forgetWisdom();
 }

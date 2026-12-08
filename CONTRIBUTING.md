@@ -62,7 +62,9 @@ recorded address getters which the link hook relies on.
 `FFTW_MEASURE`, f64 and f32) with `pocketfft`, `fftea`, and `fft` from
 pub.dev, and with SciPy/NumPy. The workloads are 1D, 2D, real, DCT-II, and
 batched transforms, all single-threaded and AOT-compiled. Every implementation
-has to agree with a reference before it is timed.
+has to agree with a reference before it is timed. Unlike the tests, the
+benchmark uses the default `buildMode: fetch`, so it measures the prebuilt
+libraries as `dart build cli` tree-shakes them, which is what users get.
 
 To reproduce, run `PYTHON=/path/to/python benchmark/run.sh`.
 

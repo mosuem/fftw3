@@ -18,8 +18,3 @@ dependencies:
 
 dev_dependencies:
   lints: ^6.0.0
-
-hooks:
-  user_defines:
-    fftw3:
-      buildMode: system
